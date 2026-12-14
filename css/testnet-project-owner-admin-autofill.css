@@ -1,0 +1,60 @@
+/* ALBUKHR TESTNET PROJECT OWNER ADMIN — identity autofill controls. */
+body[data-page="testnet-project-owner-admin"] .owner-field-auto input[readonly] {
+  width: 100%;
+  min-height: 44px;
+  background: #f0f5f2;
+  border: 1px dashed #b7c9bd;
+  border-radius: 10px;
+  color: #40584a;
+  cursor: default;
+  padding: 11px 12px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+body[data-page="testnet-project-owner-admin"] .owner-candidate-field select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #cbd8cf;
+  border-radius: 10px;
+  background: #fff;
+  color: #24352a;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+body[data-page="testnet-project-owner-admin"] .owner-identity-status {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid #d8e1da;
+  border-radius: 10px;
+  background: #f4f7f5;
+  color: #40584a;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+body[data-page="testnet-project-owner-admin"] .owner-identity-status[data-state="ready"] {
+  border-color: #cbded1;
+  background: #f1f7f3;
+}
+
+body[data-page="testnet-project-owner-admin"] .owner-identity-status[data-state="blocked"] {
+  border-color: #e7dcc5;
+  background: #fbf7ef;
+  color: #6b552e;
+}
+
+body[data-page="testnet-project-owner-admin"] .owner-action-btn:disabled {
+  opacity: .58;
+  cursor: not-allowed;
+}
+
+@media (max-width: 760px) {
+  body[data-page="testnet-project-owner-admin"] .owner-candidate-field select {
+    min-height: 48px;
+  }
+}
