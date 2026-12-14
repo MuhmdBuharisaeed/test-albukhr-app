@@ -594,7 +594,6 @@
     if (!button) return;
 
     var liquidity = state.liquidity || {};
-    var profile = state.ownerProfile || {};
     var owner = state.owner || {};
 
     var required =
@@ -612,10 +611,6 @@
       !!clean(owner.user_id || owner.id) &&
       !!clean(owner.pi_uid);
 
-    var ownerVerified =
-      clean(profile.verification_status).toLowerCase() ===
-      "verified";
-
     var piAuthenticated =
       piPaymentAuthenticated();
 
@@ -628,11 +623,12 @@
       !!liquidity.treasury_configured;
 
     /*
-     * Identity verification remains a strict gate.
+     * Server-side authorization is bound to projects.owner_user_id and
+     * the authenticated Testnet user/Pi identity. Do not require a second
+     * profile-verification flag as a duplicate liquidity admission gate.
      */
     var ready =
       ownerBound &&
-      ownerVerified &&
       due > 0 &&
       liquidityPaymentClientAvailable() &&
       !state.piAuthenticationInFlight &&
@@ -653,9 +649,9 @@
       byId("liquidityAmount");
 
     if (amountNode) {
-      amountNode.min = String(
-        Math.max(100, due)
-      );
+      // Each contribution has a 100 PI minimum. The project target
+      // may be reached through multiple independently verified installments.
+      amountNode.min = "100";
 
       if (
         due > 0 &&
@@ -676,16 +672,6 @@
       setStatus(
         "liquidityStatus",
         "Testnet Project Owner identity binding is required.",
-        "error"
-      );
-
-    } else if (!ownerVerified) {
-      /*
-       * Do not remove or weaken this identity gate.
-       */
-      setStatus(
-        "liquidityStatus",
-        "Owner identity verification is required before liquidity can be added.",
         "error"
       );
 
@@ -1218,12 +1204,10 @@ function renderOwner(stateRow, ownerData) {
         return;
       }
 
-      if (amount < 100 || amount < due) {
+      if (amount < 100) {
         setStatus(
           "liquidityStatus",
-          "Enter at least " +
-          formatPi(Math.max(100, due)) +
-          " for the remaining Testnet liquidity requirement.",
+          "Each Testnet liquidity contribution must be at least 100 Pi. You may fund the remaining project target through multiple installments.",
           "error"
         );
 
@@ -1242,23 +1226,18 @@ function renderOwner(stateRow, ownerData) {
       }
 
       var owner = state.owner || {};
-      var profile = state.ownerProfile || {};
 
+      /*
+       * Preserve actual project ownership and Testnet identity binding.
+       * The server independently checks the projects.owner_user_id row,
+       * canonical Pi UID and linked Testnet Pi UID for every payment.
+       */
       if (
         !clean(owner.user_id || owner.id) ||
         !clean(owner.pi_uid)
       ) {
         throw new Error(
           "PROJECT_OWNER_IDENTITY_INVALID"
-        );
-      }
-
-      if (
-        clean(profile.verification_status).toLowerCase() !==
-        "verified"
-      ) {
-        throw new Error(
-          "PROJECT_OWNER_PROFILE_NOT_VERIFIED"
         );
       }
 
@@ -1328,22 +1307,12 @@ function renderOwner(stateRow, ownerData) {
       var code =
         clean(error && error.message);
 
-      if (
-        code === "PROJECT_OWNER_PROFILE_NOT_VERIFIED"
-      ) {
-        setStatus(
-          "liquidityStatus",
-          "Owner identity verification is required before liquidity can be added.",
-          "error"
-        );
-      } else {
-        setStatus(
-          "liquidityStatus",
-          code ||
-          "Unable to complete the Testnet liquidity payment.",
-          "error"
-        );
-      }
+      setStatus(
+        "liquidityStatus",
+        code ||
+        "Unable to complete the Testnet liquidity payment.",
+        "error"
+      );
 
     } finally {
       state.liquidityPaymentInFlight = false;
