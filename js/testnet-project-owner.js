@@ -629,7 +629,6 @@
      */
     var ready =
       ownerBound &&
-      due > 0 &&
       liquidityPaymentClientAvailable() &&
       !state.piAuthenticationInFlight &&
       !state.liquidityPaymentInFlight;
@@ -649,16 +648,12 @@
       byId("liquidityAmount");
 
     if (amountNode) {
-      // Each contribution has a 100 PI minimum. The project target
-      // may be reached through multiple independently verified installments.
+      // 100 PI is the minimum for each contribution, not a total-liquidity cap.
       amountNode.min = "100";
 
-      if (
-        due > 0 &&
-        !clean(amountNode.value)
-      ) {
+      if (!clean(amountNode.value)) {
         amountNode.placeholder =
-          due.toFixed(2);
+          Math.max(100, due).toFixed(2);
       }
     }
 
@@ -678,7 +673,7 @@
     } else if (due <= 0) {
       setStatus(
         "liquidityStatus",
-        "The project liquidity requirement is already satisfied.",
+        "The project target is met. Additional liquidity contributions remain open; each new contribution must be at least 100 Pi.",
         "success"
       );
 
@@ -717,9 +712,9 @@
     } else {
       setStatus(
         "liquidityStatus",
-        "Owner authorization verified. Remaining amount to reach this project's configured Testnet target: " +
+        "Owner authorization verified. Remaining amount to reach this project's Testnet target: " +
         formatPi(due) +
-        "."
+        ". Each separate contribution must be at least 100 Pi; additional contributions remain open after the target is met."
       );
     }
   }
@@ -1178,31 +1173,6 @@ function renderOwner(stateRow, ownerData) {
 
       var amount =
         numberValue(amountNode && amountNode.value);
-
-      var required =
-        numberValue(
-          state.liquidity && state.liquidity.required
-        );
-
-      var verified =
-        numberValue(
-          state.liquidity && state.liquidity.verified
-        );
-
-      var due = Math.max(
-        0,
-        required - verified
-      );
-
-      if (due <= 0) {
-        setStatus(
-          "liquidityStatus",
-          "The project liquidity requirement is already satisfied.",
-          "success"
-        );
-
-        return;
-      }
 
       if (amount < 100) {
         setStatus(
