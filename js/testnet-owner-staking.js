@@ -135,13 +135,8 @@
     notes.push("The engine calculates reward funding, capital reserve and deployment from the live Testnet policy.");
     if (!payload.can_configure) notes.push("Offer changes are locked because the project or ALBUKHR policy is not currently eligible for configuration.");
     if (!preview.target_met) notes.push("New staking remains blocked until verified liquidity reaches this project's full configured target.");
-    if (!policy.staking_policy_active) notes.push("Global Testnet staking is currently paused by ALBUKHR. You may configure offers, but investors cannot stake.");
-    if (policy.approval_status === "not_provisioned") {
-      notes.push("ALBUKHR Super Admin must provision and approve this project's universal Testnet risk controls before you can configure offers.");
-    } else if (policy.approval_status && policy.approval_status !== "approved") {
-      notes.push("Project risk controls are awaiting Super Admin review.");
-    }
-    if (policy.approval_status === "approved" && !policy.staking_enabled) notes.push("Project risk controls are approved but project staking has not been enabled.");
+    if (!policy.staking_policy_active) notes.push("Global Testnet staking is currently paused by ALBUKHR. You may prepare offers, but investors cannot start new stakes.");
+    notes.push("There is no separate per-project risk-control approval gate for preparing owner offers. Investor admission is still subject to the global policy, verified Treasury target, reward funding and full asset/liability coverage.");
     note.textContent = notes.join(" ");
     node.appendChild(note);
   }
@@ -152,10 +147,15 @@
     var rate = num(rewardPercent) / 100;
     var availableReward = Math.max(0, num(p.available_reward_liquidity));
     var rewardPerMinimumStake = minStake * rate;
-    var remainingPrincipal = Math.max(0, num(p.max_active_principal) - num(p.outstanding_principal));
+    var remainingAssetCapacity = Math.max(0, num(p.remaining_asset_capacity));
+    var newObligationAtMinimum = minStake + rewardPerMinimumStake;
     var maxByReward = rewardPerMinimumStake > 0 ? Math.floor((availableReward + 0.00000001) / rewardPerMinimumStake) : 0;
-    var maxByPrincipal = minStake > 0 ? Math.floor((remainingPrincipal + 0.00000001) / minStake) : 0;
-    var maxStakers = Math.max(0, Math.min(maxByReward, maxByPrincipal));
+    var maxByAssetCoverage = newObligationAtMinimum > 0
+      ? Math.floor((remainingAssetCapacity + 0.00000001) / newObligationAtMinimum)
+      : 0;
+    // This is only an estimate. The database re-checks exact amounts,
+    // reward reserve and all outstanding liabilities for each intent.
+    var maxStakers = Math.max(0, Math.min(maxByReward, maxByAssetCoverage));
     var reserveAmount = minStake * num(p.capital_reserve_percent) / 100;
     var deploymentAmount = minStake * num(p.maximum_deployment_percent) / 100;
     var rewardCapacity = rewardPerMinimumStake * maxStakers;
@@ -179,7 +179,7 @@
     var preview = calculatePreview(term, rate);
     var lines = [
       "Reward for minimum stake: " + pi(preview.rewardPerMinimumStake),
-      "Estimated maximum new stakers at minimum stake: " + preview.maxStakers,
+      "Estimated minimum-size stakes within free reward and asset coverage: " + preview.maxStakers,
       "Reward funding committed at that capacity: " + pi(preview.rewardCapacity),
       "Capital reserve from one minimum stake: " + pi(preview.reserveAmount) + " (" + num(p.capital_reserve_percent).toFixed(2) + "%)",
       "Maximum operating/deployment allocation from one minimum stake: " + pi(preview.deploymentAmount) + " (" + num(p.maximum_deployment_percent).toFixed(2) + "%)"
@@ -192,9 +192,9 @@
     } else if (rate > maxRate) {
       explanation.textContent = "This rate exceeds the ALBUKHR maximum of " + maxRate.toFixed(2) + "% for " + Number(term.duration_days) + " days.";
     } else if (preview.maxStakers === 0) {
-      explanation.textContent = "There is not enough free reward liquidity or remaining active-principal capacity for another minimum-size stake. New staking must remain closed until verified liquidity or capacity increases.";
+      explanation.textContent = "The current free reward reserve or remaining asset-backed capacity is insufficient for another minimum-size stake. The database must be able to cover the new principal and reward in addition to all existing liabilities.";
     } else {
-      explanation.textContent = "The estimate assumes every new staker contributes only the minimum stake. Larger stakes consume reward capacity faster. The API and database re-check all amounts before accepting each stake.";
+      explanation.textContent = "The estimate assumes every new staker contributes only the minimum stake. Larger stakes consume reward liquidity and asset coverage faster. The database re-checks the proposed principal, reward and all existing liabilities before accepting each stake.";
     }
     node.appendChild(explanation);
   }
