@@ -464,20 +464,12 @@
   async function load(){
     status("Loading ownership state…");
     var data = await request("GET");
-    if (!Array.isArray(data.core_projects) ||
-        !Array.isArray(data.core_profiles) ||
-        !Array.isArray(data.core_history) ||
-        !Array.isArray(data.core_users) ||
-        !Array.isArray(data.owner_candidates)) {
-      throw new Error("CORE_PROJECT_OWNER_DATA_CONTRACT_UNAVAILABLE");
-    }
-
     state = {
-      projects: data.core_projects,
-      profiles: data.core_profiles,
-      history: data.core_history,
-      users: data.core_users,
-      ownerCandidates: data.owner_candidates
+      projects: Array.isArray(data.projects) ? data.projects : [],
+      profiles: Array.isArray(data.profiles) ? data.profiles : [],
+      history: Array.isArray(data.history) ? data.history : [],
+      users: Array.isArray(data.users) ? data.users : [],
+      ownerCandidates: Array.isArray(data.owner_candidates) ? data.owner_candidates : []
     };
     renderSummary();
     renderProjects();
