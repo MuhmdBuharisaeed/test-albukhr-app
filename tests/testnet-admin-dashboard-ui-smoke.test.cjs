@@ -8,6 +8,7 @@ const assert = require('node:assert/strict');
 
 const html = fs.readFileSync('admin-dashboard.html', 'utf8');
 const css = fs.readFileSync('css/testnet-admin-dashboard-ux.css', 'utf8');
+const withdrawalEvidenceUi = fs.readFileSync('js/testnet-withdrawal-readiness-evidence-admin.js', 'utf8');
 
 const requiredIds = [
   'logoutButton',
@@ -57,7 +58,8 @@ const expectedScripts = [
   'js/testnet-admin-dashboard.js?v=20261103-project-target1',
   'js/testnet-project-staking-stage-admin.js?v=20261104-stage-admin-v2',
   'js/testnet-project-staking-risk-admin.js?v=20261104-universal-risk-v1',
-  'js/testnet-global-transaction-control-admin.js?v=20261106-global-controls-v1'
+  'js/testnet-global-transaction-control-admin.js?v=20261106-global-controls-v1',
+  'js/testnet-withdrawal-readiness-evidence-admin.js?v=20261215-withdrawal-evidence-v1'
 ];
 const actualScripts = [...html.matchAll(/<script\s+src="([^"]+)"\s*><\/script>/g)]
   .map(match => match[1]);
@@ -67,6 +69,17 @@ assert.deepEqual(
   expectedScripts,
   'Existing admin scripts, order and cache-busters must remain unchanged'
 );
+
+const globalControlsIndex = actualScripts.indexOf('js/testnet-global-transaction-control-admin.js?v=20261106-global-controls-v1');
+const withdrawalEvidenceIndex = actualScripts.indexOf('js/testnet-withdrawal-readiness-evidence-admin.js?v=20261215-withdrawal-evidence-v1');
+assert.ok(withdrawalEvidenceIndex > globalControlsIndex, 'Withdrawal evidence UI must load after the Global Transaction Controls host module');
+assert.match(withdrawalEvidenceUi, /test\.albukhr\.com/);
+assert.match(withdrawalEvidenceUi, /env\.isTestnet\(\)/);
+assert.match(withdrawalEvidenceUi, /super_admin/);
+for (const endpoint of ['/admin/withdrawal-readiness/status', '/admin/withdrawal-readiness/certify', '/admin/withdrawal-readiness/enablement']) {
+  assert.ok(withdrawalEvidenceUi.includes(endpoint), `Withdrawal readiness endpoint must be wired: ${endpoint}`);
+}
+assert.doesNotMatch(withdrawalEvidenceUi, /supabase\.from|supabase\.rpc|localStorage|sessionStorage/, 'Evidence UI must use the API and must not write directly to Supabase or browser storage');
 
 // Keep the original styles and load the new additive dashboard stylesheet.
 assert.match(html, /href="css\/testnet\.css"/);
@@ -179,6 +192,9 @@ const checks = {
   required_dom_ids: requiredIds.length,
   unique_dom_ids: true,
   existing_script_references_and_order: true,
+  withdrawal_evidence_ui_loaded_after_global_controls: true,
+  withdrawal_evidence_ui_testnet_and_super_admin_guard: true,
+  withdrawal_evidence_ui_api_only: true,
   payment_panel_structure: true,
   rules_panel_module_anchor: true,
   html_nesting: true,
