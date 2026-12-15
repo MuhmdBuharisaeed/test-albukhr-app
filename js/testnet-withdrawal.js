@@ -1,16 +1,16 @@
-/* ALBUKHR TESTNET WITHDRAWAL UI v2 — server-authoritative Global Treasury fees
- *
- * This UI is deliberately feature-locked until the controlled Testnet U2A
- * payment and payout tests are approved and completed. Do not change the
- * feature flag to true as part of this patch.
+/* ALBUKHR TESTNET WITHDRAWAL UI v3 — server-authoritative activation and fees
+ * Availability is read from the Testnet policy through the authenticated API.
+ * Any missing/invalid status response keeps withdrawals locked.
  */
 (function (window, document) {
   "use strict";
 
   var NETWORK = "testnet";
   var MIN_RECEIVE = 0.05;
-  var WITHDRAWAL_FLOW_ENABLED =
-    window.ALBukhrTestnetGlobalTreasuryWithdrawalEnabled === true;
+  var withdrawalEnabled = false;
+  var withdrawalStatusLoaded = false;
+  var withdrawalStatusError = "";
+  var buttonsWired = false;
 
   var initialized = false;
   var currentProject = null;
@@ -61,10 +61,64 @@
         typeof api.prepareWithdrawal !== "function" ||
         typeof api.assessWithdrawal !== "function" ||
         typeof api.payFee !== "function" ||
-        typeof api.executeWithdrawal !== "function") {
+        typeof api.executeWithdrawal !== "function" ||
+        typeof api.getWithdrawalStatus !== "function") {
       throw new Error("TESTNET_GLOBAL_TREASURY_CLIENT_UNAVAILABLE");
     }
     return api;
+  }
+
+  function updateWithdrawalButtons() {
+    var rewardButton = get("withdrawRewardsBtn");
+    var capitalButton = get("withdrawCapitalBtn");
+    [rewardButton, capitalButton].forEach(function (button) {
+      if (!button) return;
+      button.disabled = withdrawalEnabled !== true;
+      if (withdrawalEnabled) {
+        button.removeAttribute("aria-disabled");
+      } else {
+        button.setAttribute("aria-disabled", "true");
+      }
+      var small = button.querySelector("small");
+      if (small) {
+        small.textContent = withdrawalEnabled
+          ? "Enabled — eligibility checked before request"
+          : (withdrawalStatusLoaded
+            ? "Locked — paused by Testnet control"
+            : "Locked — server status unavailable");
+      }
+    });
+    var note = document.querySelector(".withdrawal-testnet-lock-note");
+    if (note) {
+      note.textContent = withdrawalEnabled
+        ? "Testnet withdrawals are enabled by the server. Each request remains subject to stake eligibility, official fee assessment and payout verification."
+        : (withdrawalStatusLoaded
+          ? "Withdrawals are currently paused by ALBUKHR Testnet global control. This page will not accept new withdrawal requests."
+          : "Withdrawal availability could not be verified with the Testnet server. Withdrawals remain locked until the server confirms their status.");
+    }
+  }
+
+  async function refreshWithdrawalControl() {
+    try {
+      var result = await getTreasuryClient().getWithdrawalStatus();
+      if (!result || result.success !== true || result.network !== NETWORK ||
+          typeof result.enabled !== "boolean") {
+        throw new Error("TESTNET_WITHDRAWAL_STATUS_INVALID");
+      }
+      withdrawalEnabled = result.enabled === true;
+      withdrawalStatusLoaded = true;
+      withdrawalStatusError = "";
+      if (withdrawalEnabled && !investorPayload) {
+        await loadProject();
+        await refreshInvestorData();
+      }
+    } catch (error) {
+      withdrawalEnabled = false;
+      withdrawalStatusLoaded = false;
+      withdrawalStatusError = clean(error && error.message) || "TESTNET_WITHDRAWAL_STATUS_UNAVAILABLE";
+    }
+    updateWithdrawalButtons();
+    return withdrawalEnabled;
   }
 
   function projectIdentity() {
@@ -260,8 +314,10 @@
 
   async function open(type) {
     try {
-      if (!WITHDRAWAL_FLOW_ENABLED) {
-        alert("Testnet withdrawals remain locked while the controlled U2A fee-payment and payout tests are pending.");
+      if (!await refreshWithdrawalControl()) {
+        alert(withdrawalStatusLoaded
+          ? "Testnet withdrawals are currently paused by ALBUKHR global control."
+          : "Withdrawal availability could not be verified. Please try again after checking your Testnet connection.");
         return;
       }
       if (pendingWithdrawal) {
@@ -376,6 +432,9 @@
       await client.payFee(pendingFee);
     }
 
+    if (!await refreshWithdrawalControl()) {
+      throw new Error("TESTNET_WITHDRAWALS_PAUSED");
+    }
     setStatus("Fee requirement satisfied. Submitting the Testnet withdrawal payout…");
     var result = await client.executeWithdrawal(pendingWithdrawal.id);
     if (!result || result.success !== true || result.network !== NETWORK ||
@@ -402,13 +461,18 @@
   }
 
   async function submit() {
-    if (busy || !WITHDRAWAL_FLOW_ENABLED) return;
+    if (busy) return;
     var button = get("albukhrWithdrawConfirm");
     if (!button) return;
     busy = true;
     button.disabled = true;
 
     try {
+      if (!await refreshWithdrawalControl()) {
+        throw new Error(withdrawalStatusLoaded
+          ? "TESTNET_WITHDRAWALS_PAUSED"
+          : "TESTNET_WITHDRAWAL_STATUS_UNAVAILABLE");
+      }
       if (stage === "amount") {
         await prepareWithdrawal();
       } else if (stage === "quoted") {
@@ -422,7 +486,13 @@
       if (error && error.body && typeof error.body === "object") {
         message = clean(error.body.message || error.body.error) || message;
       }
-      if (stage === "quoted" && pendingWithdrawal) {
+      if (message === "TESTNET_WITHDRAWALS_PAUSED" ||
+          message === "TESTNET_WITHDRAWAL_STATUS_UNAVAILABLE") {
+        setStatus(message === "TESTNET_WITHDRAWALS_PAUSED"
+          ? "Global Testnet Withdrawals are paused. No payout was initiated by this action."
+          : "The server withdrawal status could not be verified. No payout was initiated by this action.", true);
+        button.disabled = true;
+      } else if (stage === "quoted" && pendingWithdrawal) {
         // Do not auto-retry a payment or payout after an uncertain result.
         // The operator must reconcile before any further attempt.
         stage = "reconciliation";
@@ -456,51 +526,35 @@
   function wireButtons() {
     var rewardButton = get("withdrawRewardsBtn");
     var capitalButton = get("withdrawCapitalBtn");
-    [rewardButton, capitalButton].forEach(function (button) {
-      if (!button) return;
-      button.disabled = true;
-      button.setAttribute("aria-disabled", "true");
-      var small = button.querySelector("small");
-      if (small) {
-        small.textContent = WITHDRAWAL_FLOW_ENABLED
-          ? "Checking eligibility…"
-          : "Locked — U2A tests pending";
-      }
-      if (!WITHDRAWAL_FLOW_ENABLED) return;
-    });
-
-    if (!WITHDRAWAL_FLOW_ENABLED) return;
-    if (rewardButton) {
-      rewardButton.disabled = false;
-      rewardButton.removeAttribute("aria-disabled");
-      rewardButton.addEventListener("click", function () { open("reward"); });
+    if (!buttonsWired) {
+      if (rewardButton) rewardButton.addEventListener("click", function () { open("reward"); });
+      if (capitalButton) capitalButton.addEventListener("click", function () { open("capital"); });
+      buttonsWired = true;
     }
-    if (capitalButton) {
-      capitalButton.disabled = false;
-      capitalButton.removeAttribute("aria-disabled");
-      capitalButton.addEventListener("click", function () { open("capital"); });
-    }
+    updateWithdrawalButtons();
   }
 
   async function init() {
     if (initialized) return;
     initialized = true;
+    wireButtons();
+    window.addEventListener("focus", refreshWithdrawalControl);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) refreshWithdrawalControl();
+    });
     try {
-      if (!WITHDRAWAL_FLOW_ENABLED) {
-        wireButtons();
-        return;
-      }
       await getAuth().requireTestnetAuth({ redirectOnFailure: false });
       getTreasuryClient();
-      await loadProject();
-      await refreshInvestorData();
-      wireButtons();
+      await refreshWithdrawalControl();
       window.addEventListener("albukhr:testnet-project-loaded", async function (event) {
         if (event.detail && event.detail.project) currentProject = event.detail.project;
-        await refreshInvestorData().catch(function () {});
+        if (withdrawalEnabled) await refreshInvestorData().catch(function () {});
       });
     } catch (error) {
       console.error("[ALBUKHR TESTNET WITHDRAWAL INIT]", error);
+      withdrawalEnabled = false;
+      withdrawalStatusLoaded = false;
+      withdrawalStatusError = clean(error && error.message) || "TESTNET_WITHDRAWAL_STATUS_UNAVAILABLE";
       wireButtons();
     }
   }
@@ -509,11 +563,17 @@
     open: open,
     close: close,
     refresh: refreshInvestorData,
-    enabled: WITHDRAWAL_FLOW_ENABLED,
+    refreshStatus: refreshWithdrawalControl,
     feeBasisDescription: feeBasisDescription,
     validateFeeQuote: validateFeeQuote
   };
-  try { Object.freeze(publicApi); } catch (_) {}
+  try {
+    Object.defineProperty(publicApi, "enabled", {
+      enumerable: true,
+      get: function () { return withdrawalEnabled === true; }
+    });
+    Object.freeze(publicApi);
+  } catch (_) {}
   window.AlbukhrTestnetWithdrawal = publicApi;
 
   if (document.readyState === "loading") {
