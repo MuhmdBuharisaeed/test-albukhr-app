@@ -136,6 +136,30 @@
     })();
     try { return await authPromise; } finally { authPromise = null; }
   }
+  async function getWithdrawalStatus() {
+    environment();
+    await authModule().requireTestnetAuth({ redirectOnFailure: false });
+    var response = await fetch("https://test-albukhr-api.onrender.com/staking/withdrawal/status", {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        "X-Testnet-Session": sessionToken()
+      },
+      body: "{}"
+    });
+    var data = null;
+    try { data = await response.json(); } catch (_) {}
+    if (!response.ok || !data || data.success !== true ||
+        data.network !== NETWORK || typeof data.enabled !== "boolean") {
+      var error = new Error(clean(data && (data.error || data.message)) || "TESTNET_WITHDRAWAL_STATUS_UNAVAILABLE");
+      error.status = response.status;
+      error.body = data;
+      throw error;
+    }
+    return data;
+  }
+
   async function prepareWithdrawal(options) {
     options = options || {};
     environment();
@@ -297,6 +321,7 @@ async function reconcileOwnerWithdrawal(withdrawalId) {
   var api = {
   network: NETWORK, host: HOST, apiBase: API_BASE,
   authenticate: authenticate,
+  getWithdrawalStatus: getWithdrawalStatus,
   prepareWithdrawal: prepareWithdrawal,
   assessWithdrawal: assessWithdrawal,
   prepareOwnerFeePayment: prepareOwnerFeePayment,
