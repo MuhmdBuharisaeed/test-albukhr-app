@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - "admin-dashboard.html"
+      - "js/testnet-admin-dashboard-accordions.js"
       - "css/testnet-admin.css"
       - "css/testnet-admin-dashboard-ux.css"
       - "tests/testnet-admin-dashboard-ui-smoke.test.cjs"
@@ -17,6 +18,7 @@ on:
       - main
     paths:
       - "admin-dashboard.html"
+      - "js/testnet-admin-dashboard-accordions.js"
       - "css/testnet-admin.css"
       - "css/testnet-admin-dashboard-ux.css"
       - "tests/testnet-admin-dashboard-ui-smoke.test.cjs"
