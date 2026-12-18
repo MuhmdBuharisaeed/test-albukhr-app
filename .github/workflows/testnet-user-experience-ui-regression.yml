@@ -1,4 +1,3 @@
-
 name: Testnet User Experience UI Regression
 
 on:
@@ -12,9 +11,12 @@ on:
       - "investor.html"
       - "project.html"
       - "project-owner.html"
+      - "js/testnet-project-owner-bridge.js"
+      - "css/testnet-project-owner-bridge.css"
       - "css/testnet-user-experience.css"
       - "css/testnet-user-experience-extended.css"
       - "tests/testnet-user-experience-ui-smoke.test.cjs"
+      - "tests/testnet-owner-button-visibility-smoke.cjs"
       - ".github/workflows/testnet-user-experience-ui-regression.yml"
 
   pull_request:
@@ -27,9 +29,12 @@ on:
       - "investor.html"
       - "project.html"
       - "project-owner.html"
+      - "js/testnet-project-owner-bridge.js"
+      - "css/testnet-project-owner-bridge.css"
       - "css/testnet-user-experience.css"
       - "css/testnet-user-experience-extended.css"
       - "tests/testnet-user-experience-ui-smoke.test.cjs"
+      - "tests/testnet-owner-button-visibility-smoke.cjs"
       - ".github/workflows/testnet-user-experience-ui-regression.yml"
 
   workflow_dispatch:
@@ -56,8 +61,14 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Check regression test syntax
+      - name: Check existing UI regression test syntax
         run: node --check tests/testnet-user-experience-ui-smoke.test.cjs
 
-      - name: Run Testnet UI/UX regression tests
+      - name: Run existing Testnet UI/UX regression tests
         run: node tests/testnet-user-experience-ui-smoke.test.cjs
+
+      - name: Check Project Owner visibility test syntax
+        run: node --check tests/testnet-owner-button-visibility-smoke.cjs
+
+      - name: Run Project Owner visibility regression test
+        run: node tests/testnet-owner-button-visibility-smoke.cjs
