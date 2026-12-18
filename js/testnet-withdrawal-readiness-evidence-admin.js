@@ -167,7 +167,8 @@
     keySelect.name = 'evidenceKey';
     [
       ['u2a_fee_payment', 'U2A fee payment'],
-      ['a2u_payout', 'A2U payout'],
+      // Keep the historical database key; the actual payout rail is Stellar SDK.
+      ['a2u_payout', 'Stellar SDK payout'],
       ['reconciliation', 'Payout reconciliation']
     ].forEach(function (pair) {
       var option = create('option', '', pair[1]);
@@ -297,7 +298,7 @@
       refresh.addEventListener('click', load);
       actions.appendChild(refresh);
       card.appendChild(actions);
-      card.appendChild(create('p', 'evidence-note', 'Withdrawals remain OFF until U2A fee payment, A2U payout and reconciliation have all been completed on Pi Testnet and independently reviewed. Pausing does not block recovery or settlement of existing processing obligations.'));
+      card.appendChild(create('p', 'evidence-note', 'Withdrawals remain OFF until U2A fee payment, Stellar SDK payout and payout reconciliation have all been completed on Pi Testnet and independently reviewed. The database rechecks all readiness conditions before activation. Pausing does not block recovery or settlement of existing processing obligations.'));
       renderForm(card);
     } catch (error) {
       card.replaceChildren();
