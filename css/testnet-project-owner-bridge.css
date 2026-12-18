@@ -47,6 +47,13 @@
   max-width:100%;
 }
 
+/* The owner bridge uses the HTML hidden state until Testnet ownership
+   is confirmed. Keep it effective even when the component has display:flex. */
+.testnet-owner-control-wrap[hidden],
+.testnet-owner-page-button[hidden]{
+  display:none !important;
+}
+
 .testnet-owner-page-button{
   appearance:none;
   -webkit-appearance:none;
