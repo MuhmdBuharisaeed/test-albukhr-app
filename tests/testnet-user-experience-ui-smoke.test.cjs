@@ -135,7 +135,8 @@ for (const id of [
 has(pages.owner, 'The server re-checks Testnet ownership, project identity, treasury', 'Owner payment gate disclosure remains present');
 has(pages.owner, 'Enter your own Testnet Pi wallet address for this withdrawal request.', 'Owner wallet ownership instruction remains present');
 has(pages.owner, 'js/testnet-liquidity-payment-client.js?v=20261110-pi-init-singleflight1', 'Owner keeps the current liquidity payment client');
-has(pages.owner, 'js/testnet-project-owner.js?v=20261110-session-recovery1', 'Owner keeps the current owner controller');
+// Updated to the controller version actually referenced by project-owner.html.
+has(pages.owner, 'js/testnet-project-owner.js?v=20261215-liquidity-topup1', 'Owner keeps the current owner controller');
 has(pages.owner, 'js/testnet-owner-staking.js?v=20261110-session-recovery1', 'Owner keeps the current owner staking controller');
 has(pages.owner, 'window.addEventListener("unhandledrejection"', 'Existing Owner diagnostic event listener remains in the page');
 
@@ -163,8 +164,9 @@ const requiredProjectScripts = [
   'js/testnet-project.js?v=20261109-stake-summary-aggregate1',
   'js/testnet-gateway-auth.js?v=20261111-direct-testnet1',
   'js/testnet-api-core.js?v=20261106-apikey1',
-  'js/testnet-global-treasury-payment-client.js?v=20261106-tiered-fee1',
-  'js/testnet-withdrawal.js?v=20261106-tiered-fee1',
+  // Updated to the current payment client versions in project.html.
+  'js/testnet-global-treasury-payment-client.js?v=20261215-server-status1',
+  'js/testnet-withdrawal.js?v=20261215-server-status1',
   'js/testnet-staking-payment-client.js?v=20261109-manual-reconcile1',
   'js/testnet-staking.js?v=20261109-manual-reconcile1',
   'js/testnet-project-owner-bridge.js?v=20260923-owner5',
