@@ -1,6 +1,14 @@
-/* ALBUKHR TESTNET PROJECT OWNER PAGE VISIBILITY BRIDGE v1.3
+/* ALBUKHR TESTNET PROJECT OWNER PAGE VISIBILITY BRIDGE v1.4
+ *
+ * Shows the Project Owner control only when the current Testnet Owner API
+ * confirms one or more projects for the signed-in Testnet account.
+ *
+ * Ownership data continues to come from the existing Testnet API/mirror.
+ * This page does not query Mainnet directly and does not change sync.
+ *
  * Multi-project selector: never silently auto-selects the first project.
- * Keeps project ownership, authentication, and Dock Navigation unchanged.
+ * Project ownership and server-side authorization remain unchanged.
+ * Dock Navigation is untouched.
  */
 (function (window, document) {
   "use strict";
@@ -112,12 +120,15 @@
     if (controlWrap) {
       trigger = controlWrap.querySelector("#testnetProjectOwnerPageButton");
       menu = controlWrap.querySelector("#testnetOwnerProjectMenu");
+      controlWrap.hidden = true;
+      if (trigger) trigger.hidden = true;
       return controlWrap;
     }
 
     controlWrap = document.createElement("div");
     controlWrap.id = "testnetProjectOwnerControl";
     controlWrap.className = "testnet-owner-control-wrap";
+    controlWrap.hidden = true;
 
     trigger = document.createElement("button");
     trigger.id = "testnetProjectOwnerPageButton";
@@ -138,17 +149,20 @@
     var wrap = ensureControl();
     if (!wrap || !trigger) return;
 
-    ownedProjects = projects.slice().sort(function (a, b) {
+    ownedProjects = (Array.isArray(projects) ? projects : []).slice().sort(function (a, b) {
       return a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
     });
 
     if (!ownedProjects.length) {
       removeMenu();
       trigger.hidden = true;
+      wrap.hidden = true;
       return;
     }
 
+    wrap.hidden = false;
     trigger.hidden = false;
+
     if (ownedProjects.length === 1) {
       removeMenu();
       trigger.textContent = "Project Owner";
@@ -204,17 +218,35 @@
 
   async function resolveOwnerAccess() {
     if (requestInFlight) return;
+
+    /*
+     * Hide any previously rendered control while identity/project ownership
+     * is being re-confirmed. A failed or incomplete lookup never leaves a
+     * stale Project Owner button visible.
+     */
+    renderProjectControl([]);
+
     var auth = getAuth();
-    if (!auth || typeof auth.requireTestnetAuth !== "function" || typeof auth.getSessionToken !== "function") return;
+    if (!auth ||
+        typeof auth.requireTestnetAuth !== "function" ||
+        typeof auth.getSessionToken !== "function") {
+      return;
+    }
 
     requestInFlight = true;
     try {
-      /* No/expired session starts the same safe Mainnet handoff used by the other Testnet pages. */
+      /* Existing Testnet authentication and identity flow remains in use. */
       var session = await auth.requireTestnetAuth({ redirectOnFailure: true });
-      if (!session) return;
+      if (!session) {
+        renderProjectControl([]);
+        return;
+      }
 
       var token = clean(auth.getSessionToken());
-      if (!token) return;
+      if (!token) {
+        renderProjectControl([]);
+        return;
+      }
 
       var response = await fetch(OWNER_API, {
         method: "GET",
@@ -246,7 +278,7 @@
       ));
     } catch (error) {
       console.warn("[ALBUKHR TESTNET OWNER PAGE BRIDGE]", error);
-      /* Keep any previously rendered owner control; do not expose unauthenticated access. */
+      renderProjectControl([]);
     } finally {
       requestInFlight = false;
     }
