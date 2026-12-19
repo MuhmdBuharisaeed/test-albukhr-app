@@ -9,7 +9,7 @@
 <title>Transaction History • ALBUKHR TESTNET</title>
 <link rel="icon" href="assets/logo.png">
 <link rel="stylesheet" href="css/testnet-project.css?v=20261026-project4">
-<link rel="stylesheet" href="css/testnet-project-history.css?v=20261108-history1">
+<link rel="stylesheet" href="css/testnet-project-history.css?v=20261219-history-preview2">
 <link rel="stylesheet" href="css/testnet-transaction-history.css?v=20261219-history-page1">
 </head>
 <body data-page="transaction-history" data-network="testnet">
@@ -20,11 +20,11 @@
   </div>
 </header>
 <main class="transaction-history-page">
-  <a class="history-back" href="investor.html">← Back to Investor Dashboard</a>
+  <a class="history-back" id="historyBackLink" href="investor.html">← Back to Investor Dashboard</a>
   <section class="history-hero">
     <span class="history-kicker">INVESTOR RECORDS</span>
     <h1>Transaction History</h1>
-    <p>Review your Testnet staking records and withdrawal requests in one place.</p>
+    <p id="historyDescription">Review your Testnet staking records and withdrawal requests in one place.</p>
     <div class="history-network">TESTNET · READ ONLY</div>
   </section>
   <section class="history-toolbar" aria-label="Transaction history controls">
@@ -44,6 +44,6 @@
 <script src="js/core/supabase-core.js?v=20261106-core6"></script>
 <script src="js/testnet-gateway-auth.js?v=20261111-direct-testnet1"></script>
 <script src="js/testnet-api-core.js?v=20261106-apikey1"></script>
-<script src="js/testnet-transaction-history.js?v=20261219-history-page1"></script>
+<script src="js/testnet-transaction-history.js?v=20261219-history-project-filter2"></script>
 </body>
 </html>
