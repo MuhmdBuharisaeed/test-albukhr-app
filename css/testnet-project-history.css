@@ -1,4 +1,4 @@
-
+/* ALBUKHR TESTNET PROJECT HISTORY — compact clickable preview */
 .history-list {
   display: grid;
   gap: 8px;
@@ -12,6 +12,23 @@
   border-radius: 12px;
   background: #fbfdfb;
 }
+
+.history-item-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.history-item-link:hover,
+.history-item-link:focus-visible {
+  border-color: #9fcfb1;
+  box-shadow: 0 5px 14px rgba(15,122,61,.09);
+  outline: none;
+}
+
+.history-item-link:active { transform: scale(.995); }
 
 .history-item-head {
   display: flex;
@@ -70,4 +87,34 @@
   font-size: 9px;
   line-height: 1.45;
   overflow-wrap: anywhere;
+}
+
+.history-item-open-hint {
+  display: block;
+  margin-top: 8px;
+  color: #0f7a3d;
+  font-size: 9px;
+  font-weight: 800;
+  text-align: right;
+}
+
+.history-view-all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  margin-top: 3px;
+  padding: 8px 12px;
+  border: 1px solid #cfe4d6;
+  border-radius: 11px;
+  background: #eff8f2;
+  color: #0f7a3d;
+  font-size: 11px;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.history-view-all:focus-visible {
+  outline: 3px solid rgba(15,122,61,.24);
+  outline-offset: 2px;
 }
