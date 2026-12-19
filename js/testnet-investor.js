@@ -82,6 +82,84 @@
     setText("heroPortfolio", pi(summary.portfolio));
   }
 
+  /*
+   * The Investor dashboard is a portfolio overview, not the transaction page.
+   * Its quick links lead to My Investments. The selected project's own page
+   * remains responsible for server-authoritative staking and withdrawal checks.
+   */
+  function updateGuidancePanel(id, badgeText, message) {
+    var panel = byId(id);
+    if (!panel) return;
+    panel.classList.remove("locked-panel", "locked-section");
+    panel.style.background = "#ffffff";
+    panel.style.border = "1px solid #e2e9e4";
+    panel.style.borderRadius = "18px";
+    panel.style.padding = "17px";
+    panel.style.margin = "16px";
+    panel.style.boxShadow = "0 8px 20px rgba(0,0,0,.035)";
+    var badge = panel.querySelector(".panel-title > span");
+    if (badge) badge.textContent = badgeText;
+    var paragraph = panel.querySelector("p");
+    if (paragraph) paragraph.textContent = message;
+  }
+
+  function updateInvestorControlGuidance() {
+    var heroPill = document.querySelector(".hero-balance-row .locked-pill");
+    if (heroPill) {
+      heroPill.textContent = "TESTNET VIEW";
+      heroPill.classList.remove("locked-pill");
+    }
+
+    var heroNote = document.querySelector(".hero-note");
+    if (heroNote) heroNote.textContent =
+      "Your Testnet portfolio is shown here. Open a project below to review its staking, reward and withdrawal controls.";
+
+    var noticeTitle = document.querySelector(".testnet-notice strong");
+    if (noticeTitle) noticeTitle.textContent = "Manage your projects";
+    var noticeText = document.querySelector(".testnet-notice p");
+    if (noticeText) noticeText.textContent =
+      "Your existing Testnet stakes and rewards appear below. Open the relevant project to access its staking and withdrawal controls. Every request is checked against live server policy and eligibility.";
+
+    var summaries = document.querySelectorAll(".summary-card small");
+    if (summaries[0]) summaries[0].textContent = "Testnet portfolio value";
+    if (summaries[1]) summaries[1].textContent = "Check the relevant project";
+    if (summaries[2]) summaries[2].textContent = "Subject to project eligibility";
+    if (summaries[3]) summaries[3].textContent = "In your portfolio";
+
+    [
+      { selector: '.action-item[href="#staking"]', label: "Find a project to manage staking" },
+      { selector: '.action-item[href="#withdraw"]', label: "Find a project to request a withdrawal" }
+    ].forEach(function (item) {
+      var link = document.querySelector(item.selector);
+      if (!link) return;
+      link.href = "#investments";
+      link.classList.remove("locked-action");
+      link.removeAttribute("aria-disabled");
+      link.setAttribute("aria-label", item.label);
+      link.setAttribute("title", item.label);
+    });
+
+    var emptyText = document.querySelector("#emptyInvestments p");
+    if (emptyText) emptyText.textContent =
+      "Browse approved Testnet projects in the marketplace. Project-level actions are available only when the selected project and your account meet the server-verified requirements.";
+
+    updateGuidancePanel("history", "PROJECT HISTORY",
+      "Portfolio-wide transaction history is not yet consolidated on this page. Open a project from My Investments to review its project-level staking and withdrawal activity.");
+    updateGuidancePanel("staking", "PROJECT CONTROLS",
+      "Testnet staking is active. Open the relevant project from My Investments to review its current offer, duration, liquidity and staking eligibility.");
+    updateGuidancePanel("withdraw", "PROJECT CONTROLS",
+      "Open the relevant project to request a reward withdrawal or eligible capital withdrawal. The project page checks live Testnet Treasury status, balance, wallet, maturity and fee rules before any request.");
+
+    /* The financial widget is read-only; replace only its stale global lock sentence. */
+    var financialNote = byId("financialReconciliationNote");
+    if (financialNote && financialNote.textContent.indexOf("All transaction controls remain locked.") !== -1) {
+      financialNote.textContent = financialNote.textContent.replace(
+        "All transaction controls remain locked.",
+        "This summary is read-only; project requests remain subject to server-side eligibility, fee and reconciliation checks."
+      );
+    }
+  }
+
   function createLogo(project, name) {
     var wrapper = document.createElement("div");
     wrapper.className = "investment-logo";
@@ -116,6 +194,13 @@
     link.textContent = "Open project controls";
     link.setAttribute("aria-label", "Open Testnet project controls for " + (name || "this project"));
     link.title = "Open the project's existing Testnet staking and withdrawal controls";
+    link.style.display = "inline-flex";
+    link.style.alignItems = "center";
+    link.style.justifyContent = "center";
+    link.style.flex = "1 0 100%";
+    link.style.width = "100%";
+    link.style.boxSizing = "border-box";
+    link.style.marginTop = "12px";
     return link;
   }
 
@@ -214,6 +299,7 @@
   function renderInvestments(stakes, projects) {
     var list = byId("investments");
     var empty = byId("emptyInvestments");
+    updateInvestorControlGuidance();
     if (!list) return;
     while (list.firstChild) list.removeChild(list.firstChild);
 
