@@ -1,719 +1,108 @@
 <!doctype html>
 <html lang="en">
-
 <head>
-
 <meta charset="UTF-8">
-
-<meta
-  name="viewport"
-  content="width=device-width, initial-scale=1, viewport-fit=cover"
->
-
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Investor • ALBUKHR TESTNET</title>
-
-<meta
-  name="description"
-  content="ALBUKHR Testnet Investor Dashboard"
->
-
-<meta
-  name="theme-color"
-  content="#0f7a3d"
->
-
-<meta
-  name="color-scheme"
-  content="light"
->
-
-<link
-  rel="icon"
-  href="assets/logo.png"
->
-
+<meta name="description" content="ALBUKHR Testnet Investor Dashboard">
+<meta name="theme-color" content="#0f7a3d">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="assets/logo.png">
 <link rel="stylesheet" href="css/testnet.css?v=20260920-investor1">
-
-<link
-  rel="stylesheet"
-  href="css/testnet-investor.css?v=20260920-investor-header1"
->
-
-<link
-  rel="stylesheet"
-  href="css/testnet-investor-financial.css?v=20261107-financial-ui1-1"
->
-
+<link rel="stylesheet" href="css/testnet-investor.css?v=20260920-investor-header1">
+<link rel="stylesheet" href="css/testnet-investor-financial.css?v=20261107-financial-ui1-1">
 <link rel="stylesheet" href="css/testnet-user-experience-extended.css?v=20261111-uiux2">
-
 <link rel="stylesheet" href="css/testnet-project-owner-bridge.css?v=20260923-owner7">
 <link rel="stylesheet" href="css/testnet-admin-bridge.css?v=20260923-admin1">
 </head>
-
-<body
-  data-page="investor"
-  data-network="testnet"
->
-
-<header
-  class="testnet-header"
-  role="banner"
->
-
-  <div class="header-brand">
-
-    <a
-      class="brand"
-      href="index.html"
-      aria-label="ALBUKHR Testnet Home"
-    >
-      ALBUKHR
-    </a>
-
-  </div>
-
+<body data-page="investor" data-network="testnet">
+<header class="testnet-header" role="banner">
+  <div class="header-brand"><a class="brand" href="index.html" aria-label="ALBUKHR Testnet Home">ALBUKHR</a></div>
   <div class="header-actions">
-
-    <a
-      class="network-badge"
-      href="https://app.albukhr.com/investor-dashboard.html"
-      aria-label="Return to ALBUKHR Mainnet Investor Dashboard"
-      title="Return to Mainnet Investor Dashboard"
-    >
-      TESTNET
-    </a>
-
-    <div
-      class="header-status"
-      aria-label="Current environment: Test environment"
-    >
-
-      <span
-        class="status-dot"
-        aria-hidden="true"
-      ></span>
-
-      <span>
-        TEST ENVIRONMENT
-      </span>
-
-    </div>
-
+    <a class="network-badge" href="https://app.albukhr.com/investor-dashboard.html" aria-label="Return to ALBUKHR Mainnet Investor Dashboard" title="Return to Mainnet Investor Dashboard">TESTNET</a>
+    <div class="header-status" aria-label="Current environment: Test environment"><span class="status-dot" aria-hidden="true"></span><span>TEST ENVIRONMENT</span></div>
   </div>
-
 </header>
-
-<main
-  class="investor-shell investor-page"
-  id="investorPage"
->
-
-  <section
-    class="investor-hero"
-    aria-labelledby="heroUserName"
-  >
-
+<main class="investor-shell investor-page" id="investorPage">
+  <section class="investor-hero" aria-labelledby="heroUserName">
     <div class="hero-copy">
-
-      <div class="hero-greeting">
-
-        <span id="greetingText">
-          Welcome
-        </span>
-
-        <span
-          class="hero-wave"
-          aria-hidden="true"
-        >
-          ⌁
-        </span>
-
-      </div>
-
-      <h1 id="heroUserName">
-        Investor
-      </h1>
-
-      <p class="hero-label investor-subtitle">
-        Testnet Portfolio
-      </p>
-
-      <div class="hero-balance-row">
-
-        <strong id="heroPortfolio">
-          0.00 Pi
-        </strong>
-
-        <span class="locked-pill">
-          LOCKED
-        </span>
-
-      </div>
-
-      <p class="hero-note">
-        Testnet investment values are simulated/read-only
-        until transaction testing is enabled.
-      </p>
-
-      <div
-        id="walletAddress"
-        class="wallet-address"
-        aria-label="Testnet wallet identity"
-      >
-        Wallet verified through Testnet session
-      </div>
-
-      <span
-        class="data-state"
-        aria-label="Current network status"
-      >
-        TESTNET
-      </span>
-
+      <div class="hero-greeting"><span id="greetingText">Welcome</span><span class="hero-wave" aria-hidden="true">⌁</span></div>
+      <h1 id="heroUserName">Investor</h1>
+      <p class="hero-label investor-subtitle">Testnet Portfolio</p>
+      <div class="hero-balance-row"><strong id="heroPortfolio">0.00 Pi</strong><span class="locked-pill">TESTNET VIEW</span></div>
+      <p class="hero-note">Your Testnet portfolio is shown here. Open a project below to review its staking, reward and withdrawal controls.</p>
+      <div id="walletAddress" class="wallet-address" aria-label="Testnet wallet identity">Wallet verified through Testnet session</div>
+      <span class="data-state" aria-label="Current network status">TESTNET</span>
     </div>
-
-    <div
-      class="hero-mark"
-      aria-hidden="true"
-    >
-
-      <div class="pi-mark">
-        π
-      </div>
-
-      <span>
-        TESTNET
-      </span>
-
-    </div>
-
+    <div class="hero-mark" aria-hidden="true"><div class="pi-mark">π</div><span>TESTNET</span></div>
   </section>
-
-  <section
-    class="testnet-notice"
-    aria-label="Testnet investor restrictions"
-  >
-
-    <div
-      class="notice-icon"
-      aria-hidden="true"
-    >
-      !
-    </div>
-
-    <div>
-
-      <strong>
-        Investor controls are locked
-      </strong>
-
-      <p>
-        Project discovery is available for testing.
-        Investment, staking, withdrawal and payment actions
-        are not enabled on Testnet yet.
-      </p>
-
-    </div>
-
+  <section class="testnet-notice" aria-label="Testnet investor information">
+    <div class="notice-icon" aria-hidden="true">!</div>
+    <div><strong>Manage your projects</strong><p>Your existing Testnet stakes and rewards appear below. Open the relevant project to access its staking and withdrawal controls. Every request is checked against live server policy and eligibility.</p></div>
   </section>
-
-  <section
-    class="summary-grid"
-    aria-label="Investor summary"
-  >
-
-    <article class="summary-card">
-
-      <span
-        class="summary-icon"
-        aria-hidden="true"
-      >
-        P
-      </span>
-
-      <span class="summary-title">
-        Portfolio
-      </span>
-
-      <strong id="totalPortfolio">
-        0.00 Pi
-      </strong>
-
-      <small>
-        Testnet value
-      </small>
-
-    </article>
-
-    <article class="summary-card">
-
-      <span
-        class="summary-icon"
-        aria-hidden="true"
-      >
-        I
-      </span>
-
-      <span class="summary-title">
-        Capital Remaining
-      </span>
-
-      <strong id="totalInvest">
-        0.00 Pi
-      </strong>
-
-      <small>
-        Transactions locked
-      </small>
-
-    </article>
-
-    <article class="summary-card">
-
-      <span
-        class="summary-icon"
-        aria-hidden="true"
-      >
-        E
-      </span>
-
-      <span class="summary-title">
-        Rewards Remaining
-      </span>
-
-      <strong id="totalEarn">
-        0.00 Pi
-      </strong>
-
-      <small>
-        Rewards locked
-      </small>
-
-    </article>
-
-    <article class="summary-card">
-
-      <span
-        class="summary-icon"
-        aria-hidden="true"
-      >
-        7
-      </span>
-
-      <span class="summary-title">
-        Active Projects
-      </span>
-
-      <strong id="totalProjects">
-        0
-      </strong>
-
-      <small>
-        In your portfolio
-      </small>
-
-    </article>
-
+  <section class="summary-grid" aria-label="Investor summary">
+    <article class="summary-card"><span class="summary-icon" aria-hidden="true">P</span><span class="summary-title">Portfolio</span><strong id="totalPortfolio">0.00 Pi</strong><small>Testnet portfolio value</small></article>
+    <article class="summary-card"><span class="summary-icon" aria-hidden="true">I</span><span class="summary-title">Capital Remaining</span><strong id="totalInvest">0.00 Pi</strong><small>Check the relevant project</small></article>
+    <article class="summary-card"><span class="summary-icon" aria-hidden="true">E</span><span class="summary-title">Rewards Remaining</span><strong id="totalEarn">0.00 Pi</strong><small>Subject to project eligibility</small></article>
+    <article class="summary-card"><span class="summary-icon" aria-hidden="true">7</span><span class="summary-title">Active Projects</span><strong id="totalProjects">0</strong><small>In your portfolio</small></article>
   </section>
-
-  <section
-    class="financial-breakdown"
-    id="investorFinancialBreakdown"
-    aria-labelledby="financialBreakdownTitle"
-    aria-live="polite"
-  >
-    <div class="financial-breakdown-head">
-      <div>
-        <h2 id="financialBreakdownTitle">Financial Breakdown</h2>
-        <p>Read-only reconciliation of your Testnet portfolio</p>
-      </div>
-      <span id="financialReconciliationStatus" class="financial-status">CHECKING</span>
-    </div>
-
+  <section class="financial-breakdown" id="investorFinancialBreakdown" aria-labelledby="financialBreakdownTitle" aria-live="polite">
+    <div class="financial-breakdown-head"><div><h2 id="financialBreakdownTitle">Financial Breakdown</h2><p>Read-only reconciliation of your Testnet portfolio</p></div><span id="financialReconciliationStatus" class="financial-status">CHECKING</span></div>
     <div class="financial-grid">
-      <article class="financial-item">
-        <span>Capital remaining</span>
-        <strong id="financialCapitalRemaining">0.00 π</strong>
-      </article>
-      <article class="financial-item">
-        <span>Rewards remaining</span>
-        <strong id="financialRewardsRemaining">0.00 π</strong>
-      </article>
-      <article class="financial-item">
-        <span>Capital locked</span>
-        <strong id="financialCapitalLocked">0.00 π</strong>
-      </article>
-      <article class="financial-item">
-        <span>Capital matured</span>
-        <strong id="financialCapitalMatured">0.00 π</strong>
-      </article>
-      <article class="financial-item is-pending">
-        <span>Capital pending withdrawal</span>
-        <strong id="financialCapitalPending">0.00 π</strong>
-      </article>
-      <article class="financial-item is-pending">
-        <span>Rewards pending withdrawal</span>
-        <strong id="financialRewardsPending">0.00 π</strong>
-      </article>
-      <article class="financial-item is-settled">
-        <span>Capital returned</span>
-        <strong id="financialCapitalReturned">0.00 π</strong>
-      </article>
-      <article class="financial-item is-settled">
-        <span>Rewards paid</span>
-        <strong id="financialRewardsPaid">0.00 π</strong>
-      </article>
+      <article class="financial-item"><span>Capital remaining</span><strong id="financialCapitalRemaining">0.00 π</strong></article>
+      <article class="financial-item"><span>Rewards remaining</span><strong id="financialRewardsRemaining">0.00 π</strong></article>
+      <article class="financial-item"><span>Capital locked</span><strong id="financialCapitalLocked">0.00 π</strong></article>
+      <article class="financial-item"><span>Capital matured</span><strong id="financialCapitalMatured">0.00 π</strong></article>
+      <article class="financial-item is-pending"><span>Capital pending withdrawal</span><strong id="financialCapitalPending">0.00 π</strong></article>
+      <article class="financial-item is-pending"><span>Rewards pending withdrawal</span><strong id="financialRewardsPending">0.00 π</strong></article>
+      <article class="financial-item is-settled"><span>Capital returned</span><strong id="financialCapitalReturned">0.00 π</strong></article>
+      <article class="financial-item is-settled"><span>Rewards paid</span><strong id="financialRewardsPaid">0.00 π</strong></article>
     </div>
-
-    <p id="financialReconciliationNote">
-      Financial totals will appear after the Testnet session is verified.
-      All transaction controls remain locked.
-    </p>
+    <p id="financialReconciliationNote">Financial totals will appear after the Testnet session is verified. Use each project's controls for server-checked staking and withdrawal requests.</p>
   </section>
-
-  <section
-    class="quick-actions"
-    aria-label="Investor navigation"
-  >
-
-    <a
-      class="action-item"
-      href="marketplace.html"
-      aria-label="Open Testnet Marketplace"
-    >
-
-      <span
-        class="action-icon"
-        aria-hidden="true"
-      >
-        ⌂
-      </span>
-
-      <span>
-        Marketplace
-      </span>
-
-    </a>
-
-    <a
-      class="action-item locked-action"
-      href="#staking"
-      aria-disabled="true"
-      aria-label="Staking is locked on Testnet"
-    >
-
-      <span
-        class="action-icon"
-        aria-hidden="true"
-      >
-        S
-      </span>
-
-      <span>
-        Staking
-      </span>
-
-    </a>
-
-    <a
-      class="action-item"
-      href="#history"
-      aria-label="View Testnet transaction history"
-    >
-
-      <span
-        class="action-icon"
-        aria-hidden="true"
-      >
-        H
-      </span>
-
-      <span>
-        History
-      </span>
-
-    </a>
-
-    <a
-      class="action-item locked-action"
-      href="#withdraw"
-      aria-disabled="true"
-      aria-label="Withdrawals are locked on Testnet"
-    >
-
-      <span
-        class="action-icon"
-        aria-hidden="true"
-      >
-        W
-      </span>
-
-      <span>
-        Withdraw
-      </span>
-
-    </a>
-
+  <section class="quick-actions" aria-label="Investor navigation">
+    <a class="action-item" href="marketplace.html" aria-label="Open Testnet Marketplace"><span class="action-icon" aria-hidden="true">⌂</span><span>Marketplace</span></a>
+    <a class="action-item" href="#investments" aria-label="Find a project to manage staking"><span class="action-icon" aria-hidden="true">S</span><span>Staking</span></a>
+    <a class="action-item" href="#history" aria-label="View Testnet project activity information"><span class="action-icon" aria-hidden="true">H</span><span>History</span></a>
+    <a class="action-item" href="#investments" aria-label="Find a project to request a withdrawal"><span class="action-icon" aria-hidden="true">W</span><span>Withdraw</span></a>
   </section>
-
-  <section
-    class="section-head"
-    aria-labelledby="myInvestmentsTitle"
-  >
-
-    <div>
-
-      <h2 id="myInvestmentsTitle">
-        My Investments
-      </h2>
-
-      <p>
-        Testnet portfolio positions
-      </p>
-
-    </div>
-
-    <span class="section-status">
-      TESTNET
-    </span>
-
+  <section class="section-head" aria-labelledby="myInvestmentsTitle"><div><h2 id="myInvestmentsTitle">My Investments</h2><p>Testnet portfolio positions</p></div><span class="section-status">TESTNET</span></section>
+  <section id="investments" class="investment-list investments-list" aria-label="Testnet investments" aria-live="polite" aria-busy="true"></section>
+  <section class="empty-state" id="emptyInvestments" aria-labelledby="emptyInvestmentsTitle" hidden>
+    <div class="empty-mark" aria-hidden="true">+</div><h3 id="emptyInvestmentsTitle">No Testnet investments yet</h3>
+    <p>Browse approved Testnet projects in the marketplace. Project-level actions are available only when the selected project and your account meet the server-verified requirements.</p>
+    <a class="primary-btn" href="marketplace.html">Browse Projects</a>
   </section>
-
-  <section
-    id="investments"
-    class="investment-list investments-list"
-    aria-label="Testnet investments"
-    aria-live="polite"
-    aria-busy="true"
-  ></section>
-
-  <section
-    class="empty-state"
-    id="emptyInvestments"
-    aria-labelledby="emptyInvestmentsTitle"
-    hidden
-  >
-
-    <div
-      class="empty-mark"
-      aria-hidden="true"
-    >
-      +
-    </div>
-
-    <h3 id="emptyInvestmentsTitle">
-      No Testnet investments yet
-    </h3>
-
-    <p>
-      Approved projects can be viewed in the marketplace.
-      Investment actions will remain locked until the
-      Testnet transaction layer is enabled.
-    </p>
-
-    <a
-      class="primary-btn"
-      href="marketplace.html"
-    >
-      Browse Projects
-    </a>
-
+  <section id="history" class="locked-panel locked-section" aria-labelledby="historyTitle">
+    <div class="panel-title"><h2 id="historyTitle">Transaction History</h2><span>PROJECT HISTORY</span></div>
+    <p>Portfolio-wide transaction history is not yet consolidated on this page. Open a project from My Investments to review its project-level staking and withdrawal activity.</p>
   </section>
-
-  <section
-    id="history"
-    class="locked-panel locked-section"
-    aria-labelledby="historyTitle"
-  >
-
-    <div class="panel-title">
-
-      <h2 id="historyTitle">
-        Transaction History
-      </h2>
-
-      <span>
-        LOCKED
-      </span>
-
-    </div>
-
-    <p>
-      Testnet investment and withdrawal transaction history
-      will appear here after the controlled transaction layer
-      is enabled.
-    </p>
-
+  <section id="staking" class="locked-panel locked-section" aria-labelledby="stakingTitle">
+    <div class="panel-title"><h2 id="stakingTitle">Staking</h2><span>PROJECT CONTROLS</span></div>
+    <p>Testnet staking is active. Open the relevant project from My Investments to review its current offer, duration, liquidity and staking eligibility.</p>
   </section>
-
-  <section
-    id="staking"
-    class="locked-panel locked-section"
-    aria-labelledby="stakingTitle"
-  >
-
-    <div class="panel-title">
-
-      <h2 id="stakingTitle">
-        Staking
-      </h2>
-
-      <span>
-        LOCKED
-      </span>
-
-    </div>
-
-    <p>
-      Staking positions and reward calculations are reserved
-      for a later Testnet testing stage.
-    </p>
-
+  <section id="withdraw" class="locked-panel locked-section" aria-labelledby="withdrawTitle">
+    <div class="panel-title"><h2 id="withdrawTitle">Withdrawals</h2><span>PROJECT CONTROLS</span></div>
+    <p>Open the relevant project to request a reward withdrawal or eligible capital withdrawal. The project page checks live Testnet Treasury status, balance, wallet, maturity and fee rules before any request.</p>
   </section>
-
-  <section
-    id="withdraw"
-    class="locked-panel locked-section"
-    aria-labelledby="withdrawTitle"
-  >
-
-    <div class="panel-title">
-
-      <h2 id="withdrawTitle">
-        Withdrawals
-      </h2>
-
-      <span>
-        LOCKED
-      </span>
-
-    </div>
-
-    <p>
-      Withdrawals are disabled on Testnet.
-      No Pi transfer is initiated from this page.
-    </p>
-
-  </section>
-
 </main>
-
-<!-- =========================================================
-     ALBUKHR TESTNET DOCK NAVIGATION
-     IMPORTANT:
-     DO NOT redesign or alter this navigation.
-     ========================================================= -->
-
-<nav
-  class="dock-nav"
-  aria-label="Primary navigation"
->
-
-  <a
-    href="index.html"
-    class="dock-item"
-  >
-
-    <svg
-      viewBox="0 0 24 24"
-      class="dock-icon"
-      aria-hidden="true"
-    >
-      <path d="M3 10L12 3l9 7v10a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"></path>
-    </svg>
-
-    <span>
-      Home
-    </span>
-
-  </a>
-
-  <a
-    href="investor.html"
-    class="dock-item active"
-    aria-current="page"
-  >
-
-    <svg
-      viewBox="0 0 24 24"
-      class="dock-icon"
-      aria-hidden="true"
-    >
-
-      <path d="M16 11c1.66 0 3-1.34 3-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3z"></path>
-
-      <path d="M8 11c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3z"></path>
-
-      <path d="M2 20v-1c0-2.21 3.58-4 6-4s6 1.79 6 4v1z"></path>
-
-      <path d="M14 20v-1c0-1.5 1.5-2.8 3.5-3.5 2 .7 3.5 2 3.5 3.5v1z"></path>
-
-    </svg>
-
-    <span>
-      Investor
-    </span>
-
-  </a>
-
-  <a
-    href="marketplace.html"
-    class="dock-item"
-  >
-
-    <svg
-      viewBox="0 0 24 24"
-      class="dock-icon"
-      aria-hidden="true"
-    >
-
-      <path d="M4 9h16l-1.3-5H5.3L4 9z"></path>
-      <path d="M5 9v10h14V9"></path>
-      <path d="M3 9h18"></path>
-      <path d="M8 19v2h8v-2"></path>
-
-    </svg>
-
-    <span>
-      Marketplace
-    </span>
-
-  </a>
-
+<!-- ALBUKHR TESTNET DOCK NAVIGATION — preserved; do not redesign. -->
+<nav class="dock-nav" aria-label="Primary navigation">
+  <a href="index.html" class="dock-item"><svg viewBox="0 0 24 24" class="dock-icon" aria-hidden="true"><path d="M3 10L12 3l9 7v10a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"></path></svg><span>Home</span></a>
+  <a href="investor.html" class="dock-item active" aria-current="page"><svg viewBox="0 0 24 24" class="dock-icon" aria-hidden="true"><path d="M16 11c1.66 0 3-1.34 3-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3z"></path><path d="M8 11c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3z"></path><path d="M2 20v-1c0-2.21 3.58-4 6-4s6 1.79 6 4v1z"></path><path d="M14 20v-1c0-1.5 1.5-2.8 3.5-3.5 2 .7 3.5 2 3.5 3.5v1z"></path></svg><span>Investor</span></a>
+  <a href="marketplace.html" class="dock-item"><svg viewBox="0 0 24 24" class="dock-icon" aria-hidden="true"><path d="M4 9h16l-1.3-5H5.3L4 9z"></path><path d="M5 9v10h14V9"></path><path d="M3 9h18"></path><path d="M8 19v2h8v-2"></path></svg><span>Marketplace</span></a>
 </nav>
-
-<script
-  src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
-></script>
-
-<script
-  src="js/core/environment-core.js?v=20260920-testnet1"
-></script>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/core/environment-core.js?v=20260920-testnet1"></script>
 <script src="js/core/supabase-core.js?v=20261106-core6"></script>
-
-<script
-  src="js/testnet-gateway-auth.js?v=20261111-direct-testnet1"
-></script>
-
-<script
-  src="js/project-registry.js?v=20260920-testnet1"
-></script>
-
+<script src="js/testnet-gateway-auth.js?v=20261111-direct-testnet1"></script>
+<script src="js/project-registry.js?v=20260920-testnet1"></script>
 <script src="js/testnet-api-core.js?v=20261106-apikey1"></script>
-
-<!-- Pure calculation module; loaded before the Investor page controller. -->
 <script src="js/testnet-investor-financial-core.js?v=20261107-financial1-1"></script>
-
-<script
-  src="js/testnet-investor.js?v=20261110-session-recovery1"
-></script>
-
-<script src="js/testnet-investor-financial-ui.js?v=20261107-financial-ui1-2"></script>
-
+<script src="js/testnet-investor.js?v=20261219-project-controls3"></script>
+<script src="js/testnet-investor-financial-ui.js?v=20261219-financial-ui3"></script>
 <script src="js/testnet-project-owner-bridge.js?v=20261110-session-recovery1"></script>
 <script src="js/testnet-admin-auth.js?v=20260923-admin1"></script>
 <script src="js/testnet-admin-bridge.js?v=20260923-admin1"></script>
-
 </body>
 </html>
