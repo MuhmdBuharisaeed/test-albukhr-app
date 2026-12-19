@@ -1,43 +1,50 @@
-/* ALBUKHR TESTNET INVESTOR v7.1 — SESSION RECOVERY */
+/* ALBUKHR TESTNET INVESTOR v7.2 — PROJECT CONTROLS BRIDGE
+ * Adds navigation to the existing project controls only.
+ * No payment, staking, withdrawal, database, or storage actions are performed here.
+ */
 (function (window, document) {
   "use strict";
-  var TESTNET_HOST = "test.albukhr.com";
-  var TESTNET_NETWORK = "testnet";
-  var initialized = false;
+
+  var NETWORK = "testnet";
+  var HOST = "test.albukhr.com";
   var bootPromise = null;
 
   function clean(value) { return String(value == null ? "" : value).trim(); }
-  function num(value) { var number = Number(value); return Number.isFinite(number) ? number : 0; }
+  function number(value) {
+    var n = Number(value);
+    return Number.isFinite(n) ? n : 0;
+  }
   function pi(value) {
-    return num(value).toLocaleString(undefined, {
+    return number(value).toLocaleString(undefined, {
       minimumFractionDigits: 2,
       maximumFractionDigits: 7
     }) + " π";
   }
-  function getElement(id) { return document.getElementById(id); }
+  function byId(id) { return document.getElementById(id); }
   function setText(id, value) {
-    var node = getElement(id);
+    var node = byId(id);
     if (node) node.textContent = String(value == null ? "" : value);
     return node;
   }
 
   function getEnvironment() {
     var env = window.ALBukhrEnvironment;
-    if (!env || typeof env.isKnown !== "function" || typeof env.isTestnet !== "function" || typeof env.getNetwork !== "function") {
+    if (!env || typeof env.isKnown !== "function" ||
+        typeof env.isTestnet !== "function" ||
+        typeof env.getNetwork !== "function") {
       throw new Error("Testnet environment module is unavailable.");
     }
-    if (!env.isKnown() || !env.isTestnet() || env.getNetwork() !== TESTNET_NETWORK) {
+    if (!env.isKnown() || !env.isTestnet() || env.getNetwork() !== NETWORK) {
       throw new Error("Invalid Testnet environment.");
     }
     var hostname = "";
     if (typeof env.getHostname === "function") {
       hostname = clean(env.getHostname()).toLowerCase();
     } else {
-      try {
-        hostname = clean(window.location && window.location.hostname ? window.location.hostname : "").toLowerCase();
-      } catch (_) { hostname = ""; }
+      try { hostname = clean(window.location.hostname).toLowerCase(); }
+      catch (_) { hostname = ""; }
     }
-    if (hostname !== TESTNET_HOST) {
+    if (hostname !== HOST) {
       throw new Error("Testnet investor page is available only on test.albukhr.com.");
     }
     return env;
@@ -61,8 +68,7 @@
 
   function renderUser(user) {
     user = user || {};
-    var name = clean(user.username) || "Investor";
-    setText("heroUserName", name);
+    setText("heroUserName", clean(user.username) || "Investor");
     setText("walletAddress", clean(user.wallet_address) || "Wallet verified through Testnet session");
     setText("greetingText", "Welcome");
   }
@@ -81,7 +87,6 @@
     wrapper.className = "investment-logo";
     var logoUrl = clean(project && project.logo_url);
     if (!logoUrl) {
-      /* No fallback icon/emoji. Projects without logos remain without an image. */
       wrapper.hidden = true;
       return wrapper;
     }
@@ -95,14 +100,35 @@
     return wrapper;
   }
 
+  function createProjectControlsLink(project, stake, name) {
+    if (!project || clean(project.network).toLowerCase() !== NETWORK) return null;
+
+    var code = clean(project.project_code) || clean(stake && stake.project_code);
+    var slug = clean(project.slug) || clean(stake && stake.slug);
+    var id = clean(project.id) || clean(stake && stake.project_id);
+    var key = code ? "project_code" : (slug ? "slug" : (id ? "project_id" : ""));
+    var value = code || slug || id;
+    if (!key || !value) return null;
+
+    var link = document.createElement("a");
+    link.className = "primary-btn investment-controls-link";
+    link.href = "project.html?" + encodeURIComponent(key) + "=" + encodeURIComponent(value);
+    link.textContent = "Open project controls";
+    link.setAttribute("aria-label", "Open Testnet project controls for " + (name || "this project"));
+    link.title = "Open the project's existing Testnet staking and withdrawal controls";
+    return link;
+  }
+
   function createInvestmentCard(stake, project) {
     stake = stake || {};
     project = project || null;
     var article = document.createElement("article");
     article.className = "investment-card";
+
     var main = document.createElement("div");
     main.className = "investment-main";
-    var name = clean(project && project.name) || clean(project && project.title) || clean(stake.project_code) || "Testnet Project";
+    var name = clean(project && project.name) || clean(project && project.title) ||
+      clean(stake.project_code) || "Testnet Project";
     var logo = createLogo(project, name);
     var info = document.createElement("div");
     info.className = "investment-info";
@@ -110,9 +136,8 @@
     heading.textContent = name;
     var meta = document.createElement("p");
     meta.className = "investment-meta";
-    var duration = clean(stake.duration_days) || "—";
-    var rewardRate = num(stake.reward_rate);
-    meta.textContent = duration + " days • " + rewardRate + "% reward";
+    meta.textContent = (clean(stake.duration_days) || "—") + " days • " +
+      number(stake.reward_rate) + "% reward";
     info.appendChild(heading);
     info.appendChild(meta);
     main.appendChild(logo);
@@ -120,37 +145,43 @@
 
     var values = document.createElement("div");
     values.className = "investment-values";
-    var investedBlock = document.createElement("div");
+    var invested = document.createElement("div");
     var investedLabel = document.createElement("span");
     investedLabel.textContent = "Invested";
     var investedAmount = document.createElement("strong");
     investedAmount.className = "amount";
     investedAmount.textContent = pi(stake.amount);
-    investedBlock.appendChild(investedLabel);
-    investedBlock.appendChild(investedAmount);
+    invested.appendChild(investedLabel);
+    invested.appendChild(investedAmount);
 
-    var rewardBlock = document.createElement("div");
+    var reward = document.createElement("div");
     var rewardLabel = document.createElement("span");
     rewardLabel.textContent = "Reward";
     var rewardAmount = document.createElement("strong");
     rewardAmount.className = "reward";
     rewardAmount.textContent = pi(stake.reward_amount);
-    rewardBlock.appendChild(rewardLabel);
-    rewardBlock.appendChild(rewardAmount);
+    reward.appendChild(rewardLabel);
+    reward.appendChild(rewardAmount);
 
     var status = document.createElement("span");
     status.className = "investment-status";
     status.textContent = (clean(stake.status) || "UNKNOWN").toUpperCase();
-    values.appendChild(investedBlock);
-    values.appendChild(rewardBlock);
+    values.appendChild(invested);
+    values.appendChild(reward);
     values.appendChild(status);
+
     article.appendChild(main);
     article.appendChild(values);
 
-    var projectCode = clean(project && project.project_code) || clean(stake.project_code);
-    if (projectCode) article.dataset.projectCode = projectCode;
-    var projectSlug = clean(project && project.slug);
-    if (projectSlug) article.dataset.projectSlug = projectSlug;
+    var code = clean(project && project.project_code) || clean(stake.project_code);
+    var slug = clean(project && project.slug) || clean(stake.slug);
+    var id = clean(project && project.id) || clean(stake.project_id);
+    if (code) article.dataset.projectCode = code;
+    if (slug) article.dataset.projectSlug = slug;
+    if (id) article.dataset.projectId = id;
+
+    var controlsLink = createProjectControlsLink(project, stake, name);
+    if (controlsLink) article.appendChild(controlsLink);
     return article;
   }
 
@@ -158,8 +189,8 @@
     var map = new Map();
     if (!Array.isArray(projects)) return map;
     projects.forEach(function (project) {
-      if (!project || typeof project !== "object") return;
-      if (clean(project.network).toLowerCase() !== TESTNET_NETWORK) return;
+      if (!project || typeof project !== "object" ||
+          clean(project.network).toLowerCase() !== NETWORK) return;
       var code = clean(project.project_code).toLowerCase();
       var slug = clean(project.slug).toLowerCase();
       var id = clean(project.id).toLowerCase();
@@ -181,32 +212,33 @@
   }
 
   function renderInvestments(stakes, projects) {
-    var list = getElement("investments");
-    var empty = getElement("emptyInvestments");
+    var list = byId("investments");
+    var empty = byId("emptyInvestments");
     if (!list) return;
     while (list.firstChild) list.removeChild(list.firstChild);
+
     var projectMap = buildProjectMap(projects);
-    var rows = Array.isArray(stakes) ? stakes : [];
-    rows = rows.filter(function (stake) {
+    var rows = Array.isArray(stakes) ? stakes.filter(function (stake) {
       if (!stake || typeof stake !== "object") return false;
       var network = clean(stake.network).toLowerCase();
-      /* Missing network is allowed only because this endpoint is Testnet-scoped. */
-      return !network || network === TESTNET_NETWORK;
-    });
+      return !network || network === NETWORK;
+    }) : [];
+
     if (!rows.length) {
       if (empty) empty.hidden = false;
       return;
     }
     if (empty) empty.hidden = true;
+
     rows.forEach(function (stake) {
       var project = resolveProject(stake, projectMap);
-      if (project && clean(project.network).toLowerCase() !== TESTNET_NETWORK) project = null;
+      if (project && clean(project.network).toLowerCase() !== NETWORK) project = null;
       list.appendChild(createInvestmentCard(stake, project));
     });
   }
 
   function showInvestorError(error) {
-    var empty = getElement("emptyInvestments");
+    var empty = byId("emptyInvestments");
     if (!empty) return;
     empty.hidden = false;
     var paragraph = empty.querySelector("p");
@@ -222,38 +254,26 @@
     if (bootPromise) return bootPromise;
     bootPromise = (async function () {
       getEnvironment();
-      var auth = getAuth();
-      /*
-       * The shared gateway starts Mainnet authentication when the Testnet
-       * session is absent or expired, then restores investor.html after the
-       * one-time access code is redeemed. Investor data is not read until
-       * a valid Testnet session has been confirmed.
-       */
-      var session = await auth.requireTestnetAuth({
-        redirectOnFailure: true
-      });
+      var session = await getAuth().requireTestnetAuth({ redirectOnFailure: true });
       if (!session) return null;
 
-      var api = getApi();
-      var payload = await api.getInvestorData();
-      if (!payload || typeof payload !== "object") {
-        throw new Error("Invalid Testnet investor response.");
-      }
-      if (clean(payload.network).toLowerCase() !== TESTNET_NETWORK) {
+      var payload = await getApi().getInvestorData();
+      if (!payload || typeof payload !== "object" ||
+          clean(payload.network).toLowerCase() !== NETWORK) {
         throw new Error("Invalid Testnet API response.");
       }
-      if (payload.user && clean(payload.user.network)) {
-        if (clean(payload.user.network).toLowerCase() !== TESTNET_NETWORK) {
-          throw new Error("Invalid Testnet investor identity.");
-        }
+      if (payload.user && clean(payload.user.network) &&
+          clean(payload.user.network).toLowerCase() !== NETWORK) {
+        throw new Error("Invalid Testnet investor identity.");
       }
+
       renderUser(payload.user);
       renderSummary(payload.summary);
       renderInvestments(payload.stakes, payload.projects);
       console.info("[ALBUKHR TESTNET INVESTOR] CONNECTED", payload.summary || {});
       try {
         window.dispatchEvent(new CustomEvent("albukhr:testnet-investor-loaded", {
-          detail: { network: TESTNET_NETWORK }
+          detail: { network: NETWORK }
         }));
       } catch (_) {}
       return payload;
@@ -285,12 +305,8 @@
   window.AlbukhrTestnetInvestor = api;
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
-      initialized = true;
-      boot();
-    }, { once: true });
+    document.addEventListener("DOMContentLoaded", boot, { once: true });
   } else {
-    initialized = true;
     boot();
   }
 })(window, document);
