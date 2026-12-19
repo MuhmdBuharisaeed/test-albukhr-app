@@ -1,11 +1,10 @@
-/* ALBUKHR TESTNET PROJECT HISTORY v1
+/* ALBUKHR TESTNET PROJECT HISTORY v2 — TWO-ROW PREVIEW
  *
  * Read-only project activity renderer.
- * Uses the existing authenticated Testnet investor-data Edge Function.
- * Displays only the signed-in Testnet user's stakes and withdrawals for
- * the currently selected Testnet project. It never queries Supabase from
- * the browser, reads the staking ledger, creates payments, or changes
- * withdrawal/staking controls.
+ * Shows the two most recent records on project.html.
+ * Every preview record opens the standalone Transaction History page,
+ * filtered to the same project. The full record set remains available there.
+ * Uses the existing authenticated Testnet investor-data API only.
  */
 (function (window, document) {
   "use strict";
@@ -16,58 +15,48 @@
   var activeProjectKey = "";
   var lastRows = [];
 
-  function clean(value) {
-    return String(value == null ? "" : value).trim();
-  }
-
-  function lower(value) {
-    return clean(value).toLowerCase();
-  }
-
+  function clean(value) { return String(value == null ? "" : value).trim(); }
+  function lower(value) { return clean(value).toLowerCase(); }
   function numberValue(value) {
     var number = Number(value);
     return Number.isFinite(number) ? number : 0;
   }
-
-  function element(id) {
-    return document.getElementById(id);
-  }
-
-  function formatPi(value) {
-    return numberValue(value).toFixed(2) + " Pi";
-  }
-
-  function formatPercent(value) {
-    return (numberValue(value) * 100).toFixed(2) + "%";
-  }
+  function element(id) { return document.getElementById(id); }
+  function formatPi(value) { return numberValue(value).toFixed(2) + " Pi"; }
+  function formatPercent(value) { return (numberValue(value) * 100).toFixed(2) + "%"; }
 
   function formatDate(value) {
     var timestamp = Date.parse(clean(value));
     if (!Number.isFinite(timestamp)) return "Date unavailable";
-
-    try {
-      return new Date(timestamp).toLocaleString();
-    } catch (_) {
-      return new Date(timestamp).toISOString();
-    }
+    try { return new Date(timestamp).toLocaleString(); }
+    catch (_) { return new Date(timestamp).toISOString(); }
   }
 
   function projectKey(project) {
-    return lower(project && (
-      project.project_code || project.id || project.slug
-    ));
+    return lower(project && (project.project_code || project.id || project.slug));
+  }
+
+  function transactionHistoryUrl(project) {
+    if (!project || lower(project.network) !== NETWORK) {
+      return "transaction-history.html";
+    }
+    var code = clean(project.project_code);
+    var slug = clean(project.slug);
+    var id = clean(project.id);
+    if (code) return "transaction-history.html?project_code=" + encodeURIComponent(code);
+    if (slug) return "transaction-history.html?slug=" + encodeURIComponent(slug);
+    if (id) return "transaction-history.html?project_id=" + encodeURIComponent(id);
+    return "transaction-history.html";
   }
 
   function belongsToProject(row, project) {
     if (!row || lower(row.network) !== NETWORK || !project) return false;
-
     var rowCode = lower(row.project_code);
     var rowId = lower(row.project_id);
     var rowSlug = lower(row.slug);
     var code = lower(project.project_code);
     var id = lower(project.id);
     var slug = lower(project.slug);
-
     return (!!code && rowCode === code) ||
       (!!id && rowId === id) ||
       (!!slug && rowSlug === slug);
@@ -75,11 +64,8 @@
 
   function clearNode(node) {
     if (!node) return;
-    if (typeof node.replaceChildren === "function") {
-      node.replaceChildren();
-    } else {
-      while (node.firstChild) node.removeChild(node.firstChild);
-    }
+    if (typeof node.replaceChildren === "function") node.replaceChildren();
+    else while (node.firstChild) node.removeChild(node.firstChild);
   }
 
   function appendText(parent, tag, className, value) {
@@ -93,7 +79,6 @@
   function renderState(title, description, icon) {
     var container = element("projectHistory");
     if (!container) return;
-
     container.className = "history-empty";
     clearNode(container);
     appendText(container, "div", "empty-icon", icon || "i");
@@ -109,45 +94,39 @@
 
     stakes.forEach(function (stake) {
       if (!belongsToProject(stake, project)) return;
-
       var rate = numberValue(stake.reward_rate);
+      var dateValue = clean(stake.start_at || stake.created_at);
       rows.push({
         kind: "stake",
         title: "Testnet stake",
         amount: numberValue(stake.amount),
         status: clean(stake.status) || "recorded",
-        date: clean(stake.start_at || stake.created_at),
-        timestamp: Date.parse(clean(stake.start_at || stake.created_at)) || 0,
+        date: dateValue,
+        timestamp: Date.parse(dateValue) || 0,
         description: formatPi(stake.amount) + " • " +
           numberValue(stake.duration_days) + " days • " +
           formatPercent(rate) + " reward rate • estimated reward " +
           formatPi(stake.reward_amount),
-        extra: stake.unlock_at
-          ? "Capital unlock: " + formatDate(stake.unlock_at)
-          : "",
+        extra: stake.unlock_at ? "Capital unlock: " + formatDate(stake.unlock_at) : "",
         reference: ""
       });
     });
 
     withdrawals.forEach(function (withdrawal) {
       if (!belongsToProject(withdrawal, project)) return;
-
       var type = lower(withdrawal.withdrawal_type) === "capital"
-        ? "Capital withdrawal"
-        : "Reward withdrawal";
+        ? "Capital withdrawal" : "Reward withdrawal";
       var requested = numberValue(withdrawal.requested_amount);
       var fee = numberValue(withdrawal.fee_amount);
-      var net = withdrawal.net_amount == null
-        ? null
-        : numberValue(withdrawal.net_amount);
-
+      var net = withdrawal.net_amount == null ? null : numberValue(withdrawal.net_amount);
+      var dateValue = clean(withdrawal.created_at);
       rows.push({
         kind: "withdrawal",
         title: type,
         amount: requested,
         status: clean(withdrawal.status) || "recorded",
-        date: clean(withdrawal.created_at),
-        timestamp: Date.parse(clean(withdrawal.created_at)) || 0,
+        date: dateValue,
+        timestamp: Date.parse(dateValue) || 0,
         description: formatPi(requested) + " requested" +
           (net == null ? "" : " • " + formatPi(net) + " net") +
           (fee > 0 ? " • fee " + formatPi(fee) : ""),
@@ -156,10 +135,7 @@
       });
     });
 
-    rows.sort(function (a, b) {
-      return b.timestamp - a.timestamp;
-    });
-
+    rows.sort(function (a, b) { return b.timestamp - a.timestamp; });
     return rows;
   }
 
@@ -183,13 +159,16 @@
     container.className = "history-list";
     clearNode(container);
 
-    rows.forEach(function (row) {
-      var item = document.createElement("article");
-      item.className = "history-item";
+    rows.slice(0, 2).forEach(function (row) {
+      /* Each compact preview row is itself a link to the full, project-filtered history. */
+      var item = document.createElement("a");
+      item.className = "history-item history-item-link";
+      item.href = transactionHistoryUrl(project);
+      item.setAttribute("aria-label", "Open complete transaction history for this project: " + row.title);
+      item.title = "Open the full transaction history for this project";
 
       var head = document.createElement("div");
       head.className = "history-item-head";
-
       appendText(head, "strong", "history-item-title", row.title);
       appendText(head, "span", "history-item-status status-" + lower(row.status),
         clean(row.status).toUpperCase());
@@ -198,16 +177,20 @@
       appendText(item, "p", "history-item-description", row.description);
       appendText(item, "time", "history-item-date", formatDate(row.date));
 
-      if (row.extra) {
-        appendText(item, "p", "history-item-extra", row.extra);
-      }
-
+      if (row.extra) appendText(item, "p", "history-item-extra", row.extra);
       if (row.reference) {
         appendText(item, "p", "history-item-reference", "Transaction ID: " + row.reference);
       }
-
+      appendText(item, "span", "history-item-open-hint", "View full history →");
       container.appendChild(item);
     });
+
+    var more = document.createElement("a");
+    more.className = "history-view-all";
+    more.href = transactionHistoryUrl(project);
+    more.textContent = "View all transactions";
+    more.setAttribute("aria-label", "View all transactions for this project");
+    container.appendChild(more);
   }
 
   function getAuth() {
@@ -229,7 +212,6 @@
   async function fetchPortfolio(project) {
     var auth = getAuth();
     var session = await auth.requireTestnetAuth({ redirectOnFailure: false });
-
     if (!session || session.network !== NETWORK || !clean(session.pi_uid)) {
       renderState(
         "Testnet sign-in required",
@@ -240,27 +222,21 @@
     }
 
     var payload = await getApi().getInvestorData();
-
     if (!payload || payload.ok !== true || lower(payload.network) !== NETWORK) {
       throw new Error("TESTNET_INVESTOR_RESPONSE_INVALID");
     }
-
     if (!payload.user || clean(payload.user.pi_uid) !== clean(session.pi_uid)) {
       throw new Error("TESTNET_INVESTOR_IDENTITY_MISMATCH");
     }
-
     if (!Array.isArray(payload.stakes) || !Array.isArray(payload.withdrawals)) {
       throw new Error("TESTNET_INVESTOR_ACTIVITY_INVALID");
     }
 
     renderHistory(payload, project);
-
-    /* Existing project-page bridge updates stake and reward summary cards. */
     window.dispatchEvent(new window.CustomEvent(
       "albukhr:testnet-investor-data-loaded",
       { detail: { payload: payload } }
     ));
-
     return payload;
   }
 
@@ -277,11 +253,10 @@
 
     var key = projectKey(currentProject);
     if (activeRequest && activeProjectKey === key) return activeRequest;
-
     activeProjectKey = key;
     renderState(
       "Checking Testnet activity…",
-      "Loading your Testnet staking and withdrawal history securely.",
+      "Loading the two latest Testnet records. Select a record to open full history.",
       "…"
     );
 
@@ -297,14 +272,12 @@
       activeRequest = null;
       activeProjectKey = "";
     });
-
     return activeRequest;
   }
 
   window.addEventListener("albukhr:testnet-project-loaded", function (event) {
     var project = event && event.detail && event.detail.project;
-    if (!project) return;
-    refresh(project);
+    if (project) refresh(project);
   });
 
   window.addEventListener("albukhr:testnet-auth-success", function () {
@@ -315,17 +288,13 @@
     refresh: function () { return refresh(currentProject); },
     getRows: function () { return lastRows.slice(); }
   };
-
   try { Object.freeze(publicApi); } catch (_) {}
   window.AlbukhrTestnetProjectHistory = publicApi;
 
-  /* Support a page where the project module finished before this module loaded. */
   try {
     var projectApi = window.AlbukhrTestnetProject;
     var existing = projectApi && typeof projectApi.getProject === "function"
-      ? projectApi.getProject()
-      : null;
+      ? projectApi.getProject() : null;
     if (existing) refresh(existing);
   } catch (_) {}
-
 })(window, document);
