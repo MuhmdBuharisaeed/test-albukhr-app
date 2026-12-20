@@ -236,6 +236,71 @@
     return modal;
   }
 
+  /* Branded in-page notice: avoids the browser's native alert, which displays
+     the current website URL above the message. All user-facing text is inserted
+     with textContent; no server error or URL is rendered as HTML. */
+  function showWithdrawalNotice(title, message, tone) {
+    var old = get("albukhrWithdrawalNotice");
+    if (old) old.remove();
+
+    if (!get("albukhrWithdrawalNoticeStyles")) {
+      var style = document.createElement("style");
+      style.id = "albukhrWithdrawalNoticeStyles";
+      style.textContent =
+        ".albukhr-withdraw-notice-overlay{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(12,28,20,.58)}" +
+        ".albukhr-withdraw-notice{box-sizing:border-box;width:min(100%,440px);padding:26px 24px 20px;border:1px solid #e2e9e4;border-radius:20px;background:#fff;box-shadow:0 18px 55px rgba(0,0,0,.22);font-family:inherit;color:#26372e}" +
+        ".albukhr-withdraw-notice-mark{width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#eaf5ee;color:#087b45;font-size:23px;font-weight:800}" +
+        ".albukhr-withdraw-notice[data-tone=warning] .albukhr-withdraw-notice-mark{background:#fff4d9;color:#a66a00}" +
+        ".albukhr-withdraw-notice h3{margin:16px 0 8px;font-size:21px;line-height:1.3;color:#183d2b}" +
+        ".albukhr-withdraw-notice p{margin:0;color:#66736b;font-size:15px;line-height:1.65;overflow-wrap:anywhere}" +
+        ".albukhr-withdraw-notice button{display:block;min-width:100px;margin:22px 0 0 auto;padding:11px 22px;border:0;border-radius:10px;background:#087b45;color:#fff;font:700 15px inherit;cursor:pointer}" +
+        ".albukhr-withdraw-notice button:focus-visible{outline:3px solid #d6b64b;outline-offset:3px}";
+      document.head.appendChild(style);
+    }
+
+    var overlay = document.createElement("div");
+    overlay.id = "albukhrWithdrawalNotice";
+    overlay.className = "albukhr-withdraw-notice-overlay";
+    overlay.setAttribute("role", "presentation");
+
+    var panel = document.createElement("section");
+    panel.className = "albukhr-withdraw-notice";
+    panel.dataset.tone = tone === "warning" ? "warning" : "info";
+    panel.setAttribute("role", "alertdialog");
+    panel.setAttribute("aria-modal", "true");
+    panel.setAttribute("aria-labelledby", "albukhrWithdrawalNoticeTitle");
+    panel.setAttribute("aria-describedby", "albukhrWithdrawalNoticeText");
+
+    var mark = document.createElement("div");
+    mark.className = "albukhr-withdraw-notice-mark";
+    mark.setAttribute("aria-hidden", "true");
+    mark.textContent = tone === "warning" ? "!" : "i";
+
+    var heading = document.createElement("h3");
+    heading.id = "albukhrWithdrawalNoticeTitle";
+    heading.textContent = clean(title) || "ALBUKHR Testnet";
+
+    var paragraph = document.createElement("p");
+    paragraph.id = "albukhrWithdrawalNoticeText";
+    paragraph.textContent = clean(message);
+
+    var button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "OK";
+    button.addEventListener("click", function () { overlay.remove(); });
+
+    panel.appendChild(mark);
+    panel.appendChild(heading);
+    panel.appendChild(paragraph);
+    panel.appendChild(button);
+    overlay.appendChild(panel);
+    overlay.addEventListener("click", function (event) {
+      if (event.target === overlay) overlay.remove();
+    });
+    document.body.appendChild(overlay);
+    button.focus();
+  }
+
   function setStatus(message, error) {
     var node = get("albukhrWithdrawStatus");
     if (!node) return;
@@ -315,13 +380,21 @@
   async function open(type) {
     try {
       if (!await refreshWithdrawalControl()) {
-        alert(withdrawalStatusLoaded
-          ? "Testnet withdrawals are currently paused by ALBUKHR global control."
-          : "Withdrawal availability could not be verified. Please try again after checking your Testnet connection.");
+        showWithdrawalNotice(
+          withdrawalStatusLoaded ? "Withdrawals temporarily unavailable" : "Connection check required",
+          withdrawalStatusLoaded
+            ? "Testnet withdrawals are currently paused by ALBUKHR global control. No withdrawal request was started."
+            : "We could not verify Testnet withdrawal availability. Please check your connection and try again.",
+          "warning"
+        );
         return;
       }
       if (pendingWithdrawal) {
-        alert("A Testnet withdrawal is already awaiting fee payment or reconciliation. Resolve it before starting another request.");
+        showWithdrawalNotice(
+          "Withdrawal already in progress",
+          "A Testnet withdrawal is already awaiting fee payment or administrator reconciliation. Resolve it before starting another request.",
+          "warning"
+        );
         return;
       }
 
@@ -358,12 +431,24 @@
     } catch (error) {
       var message = clean(error && error.message);
       if (message === "NO_TESTNET_STAKE_FOR_PROJECT") {
-        alert("No eligible Testnet stake was found for this project.");
+        showWithdrawalNotice(
+          "No eligible stake found",
+          "There is no eligible Testnet stake available for withdrawal in this project.",
+          "warning"
+        );
       } else if (message === "TESTNET_SESSION_REQUIRED") {
-        alert("Your Testnet session is required before withdrawal.");
+        showWithdrawalNotice(
+          "Testnet session required",
+          "Your Testnet session has expired or is unavailable. Please sign in again, then retry.",
+          "warning"
+        );
       } else {
         console.error("[ALBUKHR WITHDRAWAL UI]", error);
-        alert("Unable to open Testnet withdrawal.");
+        showWithdrawalNotice(
+          "Unable to open withdrawal",
+          "We could not open the Testnet withdrawal form. Please refresh the page and try again. If the problem continues, contact the Testnet administrator.",
+          "warning"
+        );
       }
     }
   }
