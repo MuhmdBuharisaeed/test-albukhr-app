@@ -5,44 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f7a3d">
 <meta name="color-scheme" content="light">
-<meta name="description" content="Manage an approved ALBUKHR Testnet project, view liquidity history and request eligible owner withdrawals.">
+<meta name="description" content="Manage an approved ALBUKHR Testnet project, project liquidity and owner withdrawals.">
 <title>Project Owner • ALBUKHR TESTNET</title>
-
 <link rel="stylesheet" href="css/testnet-project-owner.css?v=20261025-owner-profile-collapse1">
-<link rel="stylesheet" href="css/testnet-project-owner-liquidity-history.css?v=20261220-owner-history2">
 <link rel="stylesheet" href="css/testnet-owner-staking.css?v=20261026-staking1">
 <link rel="stylesheet" href="css/testnet-user-experience-extended.css?v=20261111-uiux2">
-
+<link rel="stylesheet" href="css/testnet-project-owner-activity-history.css?v=20261220-owner-combined-history3">
 <style>
-/* Diagnostics remain available for Testnet troubleshooting without exposing credentials. */
-#testnetDebugPanel{
-  margin:12px 0;padding:12px 14px;border:1px solid #e8d8a5;
-  border-radius:12px;background:#fff9e8;color:#493d1b;
-  font:14px/1.45 system-ui,sans-serif
-}
+#testnetDebugPanel{margin:12px 0;padding:12px 14px;border:1px solid #e8d8a5;border-radius:12px;background:#fff9e8;color:#493d1b;font:14px/1.45 system-ui,sans-serif}
 #testnetDebugPanel strong{display:block;margin-bottom:5px}
 #testnetDebugStatus{overflow-wrap:anywhere}
 #testnetDebugPanel ol{margin:8px 0 0;padding-left:20px}
 #testnetDebugPanel li{margin:4px 0}
-
-/* Owner profile remains collapsed until requested. */
 #ownerProfileDetails[hidden]{display:none!important}
 .owner-profile-summary{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 .owner-profile-summary .muted{margin-bottom:0}
 #toggleOwnerProfileBtn{width:100%;min-height:44px}
 #ownerProfileDetails{margin-top:14px}
-
-/* Owner supplies a Testnet destination wallet per withdrawal request. */
-#withdrawWallet{
-  width:100%;box-sizing:border-box;text-transform:uppercase;
-}
-
+#withdrawWallet{width:100%;box-sizing:border-box;text-transform:uppercase}
 @media(min-width:600px){
   .owner-profile-summary{flex-direction:row;align-items:center;justify-content:space-between}
   #toggleOwnerProfileBtn{width:auto;min-width:140px}
 }
-
-/* Android WebView safeguard for native hidden attributes. */
 *[hidden]{display:none!important}
 </style>
 </head>
@@ -98,7 +82,6 @@
       </div>
     </section>
 
-    <!-- Owner Profile: collapsed by default. -->
     <section class="panel owner-profile-panel" aria-labelledby="ownerProfileTitle">
       <div class="section-head">
         <div>
@@ -107,7 +90,6 @@
         </div>
         <span id="profileVerificationState" class="state-pill">CHECKING</span>
       </div>
-
       <div class="owner-profile-summary">
         <p class="muted">
           You may update your own contact and profile information.
@@ -117,54 +99,22 @@
         <button id="toggleOwnerProfileBtn" class="button secondary" type="button"
           aria-expanded="false" aria-controls="ownerProfileDetails">Edit Profile</button>
       </div>
-
       <div id="ownerProfileDetails" hidden>
         <div class="form-grid">
-          <label class="field">
-            <span>Pi UID</span>
-            <input id="profilePiUid" type="text" readonly>
-          </label>
-          <label class="field">
-            <span>Username</span>
-            <input id="profileUsername" type="text" readonly>
-          </label>
-          <label class="field">
-            <span>Display name</span>
-            <input id="profileDisplayName" type="text" maxlength="160" autocomplete="name">
-          </label>
-          <label class="field">
-            <span>Role title</span>
-            <input id="profileRoleTitle" type="text" maxlength="160">
-          </label>
-          <label class="field">
-            <span>Organization</span>
-            <input id="profileOrganization" type="text" maxlength="200">
-          </label>
-          <label class="field">
-            <span>Contact email</span>
-            <input id="profileEmail" type="email" maxlength="254" autocomplete="email">
-          </label>
-          <label class="field">
-            <span>Contact phone</span>
-            <input id="profilePhone" type="tel" maxlength="64" autocomplete="tel">
-          </label>
-          <label class="field field-full">
-            <span>Bio</span>
-            <textarea id="profileBio" maxlength="2000" rows="4"></textarea>
-          </label>
-          <div class="field action-field">
-            <span>&nbsp;</span>
-            <button id="saveOwnerProfileBtn" class="button primary" type="button">Save Profile</button>
-          </div>
+          <label class="field"><span>Pi UID</span><input id="profilePiUid" type="text" readonly></label>
+          <label class="field"><span>Username</span><input id="profileUsername" type="text" readonly></label>
+          <label class="field"><span>Display name</span><input id="profileDisplayName" type="text" maxlength="160" autocomplete="name"></label>
+          <label class="field"><span>Role title</span><input id="profileRoleTitle" type="text" maxlength="160"></label>
+          <label class="field"><span>Organization</span><input id="profileOrganization" type="text" maxlength="200"></label>
+          <label class="field"><span>Contact email</span><input id="profileEmail" type="email" maxlength="254" autocomplete="email"></label>
+          <label class="field"><span>Contact phone</span><input id="profilePhone" type="tel" maxlength="64" autocomplete="tel"></label>
+          <label class="field field-full"><span>Bio</span><textarea id="profileBio" maxlength="2000" rows="4"></textarea></label>
+          <div class="field action-field"><span>&nbsp;</span><button id="saveOwnerProfileBtn" class="button primary" type="button">Save Profile</button></div>
         </div>
-
         <p id="profileStatus" class="status-text" role="status" aria-live="polite"></p>
-
         <div class="security-note">
           <strong>Ownership protection</strong>
-          <span>Your Project Owner identity is bound by the server to the approved
-          project owner record. Changing ownership requires Super Admin action
-          and an audited ownership operation.</span>
+          <span>Your Project Owner identity is bound by the server to the approved project owner record. Changing ownership requires Super Admin action and an audited ownership operation.</span>
         </div>
       </div>
     </section>
@@ -173,7 +123,7 @@
       <article class="stat-card">
         <span>Owner Balance</span>
         <strong id="ownerBalance">0.00 Pi</strong>
-        <small>Owner revenue and authorised credits available for withdrawal; excludes Project Treasury liquidity.</small>
+        <small>Authorised Owner credits available for withdrawal; excludes Project Treasury liquidity.</small>
       </article>
       <article class="stat-card">
         <span>Project Liquidity Target</span>
@@ -194,10 +144,7 @@
 
     <section class="panel" aria-labelledby="addLiquidityTitle">
       <div class="section-head">
-        <div>
-          <span class="owner-kicker">LIQUIDITY</span>
-          <h2 id="addLiquidityTitle">Add Project Liquidity</h2>
-        </div>
+        <div><span class="owner-kicker">LIQUIDITY</span><h2 id="addLiquidityTitle">Add Project Liquidity</h2></div>
         <span id="treasuryState" class="state-pill">CHECKING</span>
       </div>
       <p class="muted">
@@ -214,44 +161,19 @@
             inputmode="decimal" placeholder="100.00" autocomplete="off">
         </label>
         <div class="field action-field">
-          <span>&nbsp;</span>
-          <button id="addLiquidityBtn" class="button primary" type="button" disabled>Add Liquidity</button>
+          <span>&nbsp;</span><button id="addLiquidityBtn" class="button primary" type="button" disabled>Add Liquidity</button>
         </div>
       </div>
       <p id="liquidityStatus" class="status-text" role="status" aria-live="polite"></p>
       <div class="security-note">
         <strong>Payment gate</strong>
-        <span>The server re-checks Testnet ownership, project identity, treasury
-        readiness and Pi payment metadata before approval and completion.</span>
-      </div>
-    </section>
-
-    <!-- This history is separate from Owner Balance and Owner Withdrawals. -->
-    <section class="panel owner-liquidity-history-panel" aria-labelledby="projectLiquidityHistoryTitle">
-      <div class="section-head">
-        <div>
-          <span class="owner-kicker">HISTORY</span>
-          <h2 id="projectLiquidityHistoryTitle">Project Liquidity History</h2>
-        </div>
-        <button id="refreshLiquidityHistoryBtn" class="small-button" type="button">Refresh</button>
-      </div>
-      <p class="muted">
-        Testnet contributions sent to this project's Treasury. Cancelled and
-        pending attempts are shown separately; only completed and verified payments
-        count toward verified liquidity. These funds are not Owner Balance.
-      </p>
-      <div id="projectLiquidityHistory" class="owner-liquidity-history-list"
-        aria-live="polite" aria-busy="true">
-        <div class="empty-state">Loading Project Liquidity History…</div>
+        <span>The server re-checks Testnet ownership, project identity, treasury readiness and Pi payment metadata before approval and completion.</span>
       </div>
     </section>
 
     <section class="panel" aria-labelledby="ownerWithdrawalTitle">
       <div class="section-head">
-        <div>
-          <span class="owner-kicker">WITHDRAWAL</span>
-          <h2 id="ownerWithdrawalTitle">Project Owner Withdrawal</h2>
-        </div>
+        <div><span class="owner-kicker">WITHDRAWAL</span><h2 id="ownerWithdrawalTitle">Project Owner Withdrawal</h2></div>
         <span class="state-pill">OWNER BALANCE</span>
       </div>
       <p class="muted">
@@ -262,33 +184,36 @@
       <div class="form-grid">
         <label class="field">
           <span>Amount (Pi)</span>
-          <input id="withdrawAmount" type="number" min="0.0000001"
-            step="0.0000001" inputmode="decimal" placeholder="0.00" autocomplete="off">
+          <input id="withdrawAmount" type="number" min="0.0000001" step="0.0000001"
+            inputmode="decimal" placeholder="0.00" autocomplete="off">
         </label>
         <label class="field">
           <span>Destination Testnet Wallet</span>
-          <input id="withdrawWallet" type="text" maxlength="56"
-            inputmode="text" autocapitalize="characters" spellcheck="false"
-            autocomplete="off" required pattern="G[A-Z2-7]{55}"
-            placeholder="Enter your Testnet Pi wallet address">
+          <input id="withdrawWallet" type="text" maxlength="56" inputmode="text"
+            autocapitalize="characters" spellcheck="false" autocomplete="off"
+            required pattern="G[A-Z2-7]{55}" placeholder="Enter your Testnet Pi wallet address">
         </label>
       </div>
-      <button id="requestWithdrawalBtn" class="button secondary" type="button" disabled>
-        Request Owner Withdrawal
-      </button>
+      <button id="requestWithdrawalBtn" class="button secondary" type="button" disabled>Request Owner Withdrawal</button>
       <p id="withdrawStatus" class="status-text" role="status" aria-live="polite"></p>
     </section>
 
-    <section class="panel" aria-labelledby="ownerWithdrawalsTitle">
+    <!-- One unified timeline for both liquidity contributions and owner withdrawals. -->
+    <section class="panel owner-activity-history-panel" aria-labelledby="ownerActivityHistoryTitle">
       <div class="section-head">
         <div>
           <span class="owner-kicker">HISTORY</span>
-          <h2 id="ownerWithdrawalsTitle">Owner Withdrawals</h2>
+          <h2 id="ownerActivityHistoryTitle">Owner Activity History</h2>
         </div>
+        <!-- The existing Owner refresh handler and this activity refresh handler share one button. -->
         <button id="refreshOwnerBtn" class="small-button" type="button">Refresh</button>
       </div>
-      <div id="withdrawalHistory" class="history-list">
-        <div class="empty-state">Loading owner withdrawals…</div>
+      <p class="muted">Project liquidity contributions and Owner withdrawal requests are shown together, newest first.</p>
+      <div id="ownerActivitySummary" class="owner-activity-summary" aria-live="polite">
+        Loading Testnet Owner activity…
+      </div>
+      <div id="ownerActivityHistory" class="owner-activity-list" aria-live="polite" aria-busy="true">
+        <div class="empty-state">Loading Owner activity history…</div>
       </div>
     </section>
 
@@ -296,8 +221,7 @@
       <div class="notice-icon">i</div>
       <div>
         <strong>Owner access is server-authorized</strong>
-        <p>This page becomes available only after the Testnet owner API confirms
-        that your authenticated Testnet identity is bound to this approved project.</p>
+        <p>This page becomes available only after the Testnet owner API confirms that your authenticated Testnet identity is bound to this approved project.</p>
       </div>
     </section>
   </div>
@@ -308,29 +232,22 @@
   "use strict";
   var status = document.getElementById("testnetDebugStatus");
   var log = document.getElementById("testnetDebugLog");
-
   function add(message){
     if (!status || !log) return;
     var li = document.createElement("li");
-    li.textContent = new Date().toLocaleTimeString() + " — " +
-      String(message || "Unknown status").slice(0,240);
+    li.textContent = new Date().toLocaleTimeString() + " — " + String(message || "Unknown status").slice(0,240);
     log.insertBefore(li, log.firstChild);
     while(log.children.length > 8) log.removeChild(log.lastChild);
     status.textContent = String(message || "Unknown status").slice(0,240);
   }
-
   window.addEventListener("error", function(e){
     var src = e && e.filename ? String(e.filename).split("/").pop() : "";
-    add("Script error" + (src ? " in " + src : "") +
-      (e && e.message ? ": " + e.message : ""));
+    add("Script error" + (src ? " in " + src : "") + (e && e.message ? ": " + e.message : ""));
   });
-
   window.addEventListener("unhandledrejection", function(e){
     var reason = e && e.reason;
-    add("Unhandled async error: " +
-      (reason && reason.message ? reason.message : "Promise rejected"));
+    add("Unhandled async error: " + (reason && reason.message ? reason.message : "Promise rejected"));
   });
-
   window.addEventListener("albukhr:testnet-liquidity-debug", function(e){
     add(e.detail && e.detail.message || e.detail && e.detail.stage);
   });
@@ -347,7 +264,6 @@
     add("Pi identity authenticated successfully.");
   });
 })();
-
 (function(){
   "use strict";
   function initOwnerProfileToggle(){
@@ -380,6 +296,6 @@
 <script src="js/testnet-liquidity-payment-client.js?v=20261110-pi-init-singleflight1"></script>
 <script src="js/testnet-project-owner.js?v=20261215-liquidity-topup1"></script>
 <script src="js/testnet-owner-staking.js?v=20261110-session-recovery1"></script>
-<script src="js/testnet-project-owner-liquidity-history.js?v=20261220-owner-history2"></script>
+<script src="js/testnet-project-owner-activity-history.js?v=20261220-owner-combined-history3"></script>
 </body>
 </html>
