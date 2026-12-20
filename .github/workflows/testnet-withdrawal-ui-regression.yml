@@ -11,7 +11,9 @@ on:
       - "js/testnet-global-treasury-payment-client.js"
       - "tests/testnet-withdrawal-ui-audit.test.js"
       - "tests/testnet-withdrawal-fee-ui-smoke.js"
+      - "tests/testnet-withdrawal-recovery-smoke.js"
       - ".github/workflows/testnet-withdrawal-ui-regression.yml"
+
   pull_request:
     branches:
       - main
@@ -21,7 +23,9 @@ on:
       - "js/testnet-global-treasury-payment-client.js"
       - "tests/testnet-withdrawal-ui-audit.test.js"
       - "tests/testnet-withdrawal-fee-ui-smoke.js"
+      - "tests/testnet-withdrawal-recovery-smoke.js"
       - ".github/workflows/testnet-withdrawal-ui-regression.yml"
+
   workflow_dispatch:
 
 permissions:
@@ -33,9 +37,10 @@ concurrency:
 
 jobs:
   withdrawal-ui-regression:
-    name: Withdrawal UI safety and fee-flow checks
+    name: Withdrawal UI safety, fee-flow and recovery checks
     runs-on: ubuntu-latest
     timeout-minutes: 5
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -51,9 +56,13 @@ jobs:
           node --check js/testnet-global-treasury-payment-client.js
           node --check tests/testnet-withdrawal-ui-audit.test.js
           node --check tests/testnet-withdrawal-fee-ui-smoke.js
+          node --check tests/testnet-withdrawal-recovery-smoke.js
 
       - name: Run withdrawal UI audit assertions
         run: node tests/testnet-withdrawal-ui-audit.test.js
 
       - name: Run fee, status and page integration smoke tests
         run: node tests/testnet-withdrawal-fee-ui-smoke.js
+
+      - name: Run pending withdrawal recovery regression tests
+        run: node tests/testnet-withdrawal-recovery-smoke.js
