@@ -169,7 +169,10 @@
       'Read-only monitoring. No Pi payment, wallet transfer, signing, withdrawal, or database-write action is available in this module.'));
 
     var main = document.querySelector('main.admin-main') || document.querySelector('main') || document.body;
-    var anchor = main.querySelector('.rules-panel');
+    var anchor = main.querySelector('.ownership-panel') ||
+      main.querySelector('.liquidity-panel') ||
+      main.querySelector('.payment-verification-panel') ||
+      main.querySelector('.rules-panel');
     if (anchor && anchor.parentNode === main) main.insertBefore(panel, anchor);
     else main.appendChild(panel);
     return panel;
