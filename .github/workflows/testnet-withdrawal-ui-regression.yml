@@ -1,0 +1,59 @@
+
+name: ALBUKHR Testnet Withdrawal UI Regression
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "project.html"
+      - "js/testnet-withdrawal.js"
+      - "js/testnet-global-treasury-payment-client.js"
+      - "tests/testnet-withdrawal-ui-audit.test.js"
+      - "tests/testnet-withdrawal-fee-ui-smoke.js"
+      - ".github/workflows/testnet-withdrawal-ui-regression.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "project.html"
+      - "js/testnet-withdrawal.js"
+      - "js/testnet-global-treasury-payment-client.js"
+      - "tests/testnet-withdrawal-ui-audit.test.js"
+      - "tests/testnet-withdrawal-fee-ui-smoke.js"
+      - ".github/workflows/testnet-withdrawal-ui-regression.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testnet-withdrawal-ui-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  withdrawal-ui-regression:
+    name: Withdrawal UI safety and fee-flow checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check withdrawal source and test syntax
+        run: |
+          node --check js/testnet-withdrawal.js
+          node --check js/testnet-global-treasury-payment-client.js
+          node --check tests/testnet-withdrawal-ui-audit.test.js
+          node --check tests/testnet-withdrawal-fee-ui-smoke.js
+
+      - name: Run withdrawal UI audit assertions
+        run: node tests/testnet-withdrawal-ui-audit.test.js
+
+      - name: Run fee, status and page integration smoke tests
+        run: node tests/testnet-withdrawal-fee-ui-smoke.js
