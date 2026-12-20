@@ -1,12 +1,15 @@
-/* ALBUKHR TESTNET WITHDRAWAL UI v3 — server-authoritative activation and fees
+/* ALBUKHR TESTNET WITHDRAWAL UI v4 — server-authoritative activation, fees and recovery
  * Availability is read from the Testnet policy through the authenticated API.
- * Any missing/invalid status response keeps withdrawals locked.
+ * Existing pending requests are recovered by their server-issued ID after reload.
+ * Any missing/invalid status or investor response keeps withdrawals locked.
  */
 (function (window, document) {
   "use strict";
 
   var NETWORK = "testnet";
   var MIN_RECEIVE = 0.05;
+  var ACTIVE_WITHDRAWAL_STATUSES = ["pending", "processing", "approved"];
+  var TERMINAL_WITHDRAWAL_STATUSES = ["completed", "failed", "rejected", "cancelled"];
   var withdrawalEnabled = false;
   var withdrawalStatusLoaded = false;
   var withdrawalStatusError = "";
@@ -21,6 +24,7 @@
   var pendingFee = null;
   var stage = "amount";
   var busy = false;
+  var recoveryBusy = false;
 
   function clean(value) {
     return String(value == null ? "" : value).trim();
@@ -172,10 +176,11 @@
       ? investorPayload.stakes : [];
     var withdrawals = investorPayload && Array.isArray(investorPayload.withdrawals)
       ? investorPayload.withdrawals : [];
+    var investorUid = clean(investorPayload && investorPayload.user && investorPayload.user.pi_uid);
 
     var matches = stakes.filter(function (stake) {
       var network = clean(stake.network).toLowerCase();
-      return (!network || network === NETWORK) &&
+      return network === NETWORK && clean(stake.pi_uid) === investorUid &&
         stakeMatchesProject(stake, currentProject) &&
         ["active", "completed"].indexOf(clean(stake.status).toLowerCase()) !== -1;
     });
@@ -377,6 +382,87 @@
     stage = "quoted";
   }
 
+  function getUnresolvedWithdrawals() {
+    if (!investorPayload || !Array.isArray(investorPayload.withdrawals)) {
+      throw new Error("TESTNET_WITHDRAWAL_HISTORY_UNAVAILABLE");
+    }
+    return investorPayload.withdrawals.filter(function (row) {
+      var status = clean(row && row.status).toLowerCase();
+      if (ACTIVE_WITHDRAWAL_STATUSES.indexOf(status) !== -1) return true;
+      if (TERMINAL_WITHDRAWAL_STATUSES.indexOf(status) !== -1) return false;
+      throw new Error("TESTNET_WITHDRAWAL_STATUS_UNKNOWN");
+    });
+  }
+
+  function setRecoveryLock(row) {
+    pendingWithdrawal = {
+      id: clean(row && row.id),
+      status: clean(row && row.status).toLowerCase(),
+      requestedAmount: num(row && row.requested_amount),
+      stakeId: clean(row && row.stake_id),
+      type: clean(row && row.withdrawal_type).toLowerCase()
+    };
+    pendingFee = null;
+    activeType = pendingWithdrawal.type;
+    activeStake = null;
+    stage = "reconciliation";
+  }
+
+  async function recoverPendingWithdrawal(row) {
+    setRecoveryLock(row);
+    if (!pendingWithdrawal.id || pendingWithdrawal.status !== "pending" ||
+        !["reward", "capital"].includes(pendingWithdrawal.type) ||
+        pendingWithdrawal.requestedAmount < MIN_RECEIVE || !pendingWithdrawal.stakeId) {
+      throw new Error("TESTNET_WITHDRAWAL_RECOVERY_RECORD_INVALID");
+    }
+
+    var modal = ensureModal();
+    get("albukhrWithdrawTitle").textContent = "Resume Testnet Withdrawal";
+    get("albukhrWithdrawDescription").textContent =
+      "An existing Testnet withdrawal request was found. Review its official fee quote before choosing whether to continue.";
+    var balanceLabel = modal.querySelector(".albukhr-withdraw-balance span");
+    if (balanceLabel) balanceLabel.textContent = "Existing request amount";
+    get("albukhrWithdrawAvailable").textContent = pi(pendingWithdrawal.requestedAmount);
+    var amountNode = get("albukhrWithdrawAmount");
+    amountNode.value = String(pendingWithdrawal.requestedAmount);
+    amountNode.disabled = true;
+    var walletNode = get("albukhrWithdrawWallet");
+    if (walletNode && walletNode.parentNode) walletNode.parentNode.hidden = true;
+    var button = get("albukhrWithdrawConfirm");
+    button.disabled = true;
+    button.textContent = "Restoring official fee quote…";
+    setStatus("Checking the existing Testnet request. Recovery will not initiate a fee payment or payout.");
+    modal.hidden = false;
+
+    try {
+      var result = await getTreasuryClient().assessWithdrawal(pendingWithdrawal.id);
+      if (!result || result.success !== true || result.network !== NETWORK ||
+          clean(result.withdrawal_id) !== pendingWithdrawal.id || !result.fee) {
+        throw new Error("TESTNET_WITHDRAWAL_RECOVERY_RESPONSE_INVALID");
+      }
+      pendingFee = validateFeeQuote(result.fee, pendingWithdrawal.id);
+      if (Math.abs(num(pendingFee.requested_amount) - pendingWithdrawal.requestedAmount) > 1e-7) {
+        throw new Error("TESTNET_WITHDRAWAL_RECOVERY_AMOUNT_MISMATCH");
+      }
+      showFeeQuote(pendingFee);
+      setStatus(
+        "Existing request restored. " + feeBasisDescription(pendingFee.fee_basis) +
+        " Recovery itself did not initiate a fee payment or payout. Use the confirmation button only after reviewing the quote."
+      );
+      return true;
+    } catch (error) {
+      stage = "reconciliation";
+      button.disabled = true;
+      button.textContent = "Reconciliation required";
+      setStatus(
+        "The existing withdrawal was found, but its official fee quote could not be verified. Do not create another request. Administrator reconciliation is required.",
+        true
+      );
+      console.error("[ALBUKHR TESTNET WITHDRAWAL RECOVERY]", error);
+      return false;
+    }
+  }
+
   async function open(type) {
     if (type !== "reward" && type !== "capital") {
       showWithdrawalNotice(
@@ -386,6 +472,8 @@
       );
       return;
     }
+    if (recoveryBusy) return;
+    recoveryBusy = true;
     try {
       if (!await refreshWithdrawalControl()) {
         showWithdrawalNotice(
@@ -397,14 +485,43 @@
         );
         return;
       }
-      if (pendingWithdrawal) {
+
+      await loadProject();
+      await refreshInvestorData();
+      var unresolved = getUnresolvedWithdrawals();
+      if (unresolved.length > 1) {
+        pendingWithdrawal = null;
+        pendingFee = null;
+        stage = "reconciliation";
+        var existingModal = get("albukhrWithdrawalModal");
+        if (existingModal) existingModal.hidden = true;
         showWithdrawalNotice(
-          "Withdrawal already in progress",
-          "A Testnet withdrawal is already awaiting fee payment or administrator reconciliation. Resolve it before starting another request.",
+          "Multiple withdrawals need review",
+          "More than one Testnet withdrawal request is still unresolved. No new request, fee payment or payout was started. Please ask a Testnet administrator to review the existing requests.",
           "warning"
         );
         return;
       }
+      if (unresolved.length === 1) {
+        var existing = unresolved[0];
+        if (clean(existing.status).toLowerCase() === "pending") {
+          await recoverPendingWithdrawal(existing);
+          return;
+        }
+        setRecoveryLock(existing);
+        showWithdrawalNotice(
+          "Withdrawal reconciliation required",
+          "An existing Testnet withdrawal is already approved or processing. Do not submit another request. A Testnet administrator must reconcile the existing request first.",
+          "warning"
+        );
+        return;
+      }
+
+      pendingWithdrawal = null;
+      pendingFee = null;
+      activeType = null;
+      activeStake = null;
+      stage = "amount";
 
       var session = await getAuth().requireTestnetAuth({ redirectOnFailure: false });
       if (!session || !session.wallet_address) throw new Error("TESTNET_SESSION_REQUIRED");
@@ -423,8 +540,12 @@
         type === "reward"
           ? "Request a reward withdrawal from this Testnet stake."
           : "The capital unlock time has been reached for this Testnet stake.";
+      var balanceLabel = modal.querySelector(".albukhr-withdraw-balance span");
+      if (balanceLabel) balanceLabel.textContent = "Available from stake";
       get("albukhrWithdrawAvailable").textContent = pi(stakeInfo.available);
       get("albukhrWithdrawWallet").textContent = clean(session.wallet_address);
+      var walletNode = get("albukhrWithdrawWallet");
+      if (walletNode && walletNode.parentNode) walletNode.parentNode.hidden = false;
 
       var amount = get("albukhrWithdrawAmount");
       amount.value = "";
@@ -454,10 +575,12 @@
         console.error("[ALBUKHR WITHDRAWAL UI]", error);
         showWithdrawalNotice(
           "Unable to open withdrawal",
-          "We could not open the Testnet withdrawal form. Please refresh the page and try again. If the problem continues, contact the Testnet administrator.",
+          "We could not verify Testnet investor data or open the withdrawal form. No new request was started. Please refresh the page and try again.",
           "warning"
         );
       }
+    } finally {
+      recoveryBusy = false;
     }
   }
 
@@ -473,7 +596,25 @@
   }
 
   async function refreshInvestorData() {
-    investorPayload = await getInvestorApi().getInvestorData();
+    var payload = await getInvestorApi().getInvestorData();
+    if (!payload || payload.success !== true || payload.network !== NETWORK ||
+        !payload.user || !clean(payload.user.pi_uid) ||
+        !Array.isArray(payload.stakes) || !Array.isArray(payload.withdrawals)) {
+      throw new Error("TESTNET_INVESTOR_DATA_INVALID");
+    }
+    var investorUid = clean(payload.user.pi_uid);
+    var invalidStake = payload.stakes.some(function (row) {
+      return !row || clean(row.pi_uid) !== investorUid ||
+        clean(row.network).toLowerCase() !== NETWORK;
+    });
+    var invalidWithdrawal = payload.withdrawals.some(function (row) {
+      return !row || !clean(row.id) || clean(row.pi_uid) !== investorUid ||
+        clean(row.network).toLowerCase() !== NETWORK;
+    });
+    if (invalidStake || invalidWithdrawal) {
+      throw new Error("TESTNET_INVESTOR_IDENTITY_CONTRACT_FAILED");
+    }
+    investorPayload = payload;
     return investorPayload;
   }
 
