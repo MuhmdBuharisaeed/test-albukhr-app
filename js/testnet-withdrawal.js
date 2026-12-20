@@ -253,7 +253,7 @@
         ".albukhr-withdraw-notice[data-tone=warning] .albukhr-withdraw-notice-mark{background:#fff4d9;color:#a66a00}" +
         ".albukhr-withdraw-notice h3{margin:16px 0 8px;font-size:21px;line-height:1.3;color:#183d2b}" +
         ".albukhr-withdraw-notice p{margin:0;color:#66736b;font-size:15px;line-height:1.65;overflow-wrap:anywhere}" +
-        ".albukhr-withdraw-notice button{display:block;min-width:100px;margin:22px 0 0 auto;padding:11px 22px;border:0;border-radius:10px;background:#087b45;color:#fff;font:700 15px inherit;cursor:pointer}" +
+        ".albukhr-withdraw-notice button{display:block;min-width:100px;margin:22px 0 0 auto;padding:11px 22px;border:0;border-radius:10px;background:#087b45;color:#fff;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}" +
         ".albukhr-withdraw-notice button:focus-visible{outline:3px solid #d6b64b;outline-offset:3px}";
       document.head.appendChild(style);
     }
@@ -378,6 +378,14 @@
   }
 
   async function open(type) {
+    if (type !== "reward" && type !== "capital") {
+      showWithdrawalNotice(
+        "Invalid withdrawal type",
+        "Please choose either a reward withdrawal or a capital withdrawal.",
+        "warning"
+      );
+      return;
+    }
     try {
       if (!await refreshWithdrawalControl()) {
         showWithdrawalNotice(
@@ -490,7 +498,7 @@
     });
 
     if (!result || result.success !== true || result.network !== NETWORK ||
-        !result.withdrawal || !clean(result.withdrawal.id) || !result.fee) {
+        !result.withdrawal || !clean(result.withdrawal.id)) {
       throw new Error("TESTNET_WITHDRAWAL_PREPARE_RESPONSE_INVALID");
     }
 
@@ -501,6 +509,17 @@
       stakeId: clean(activeStake.stake.id),
       type: activeType
     };
+    /*
+     * The server has already created a withdrawal record at this point.
+     * Lock the form before validating the quote so an invalid/incomplete
+     * quote cannot send the user back to the amount stage and create a
+     * duplicate request on the next tap. Only a validated quote unlocks
+     * the next, explicit confirmation stage.
+     */
+    stage = "reconciliation";
+    if (!result.fee) {
+      throw new Error("TESTNET_FEE_QUOTE_INVALID");
+    }
     pendingFee = validateFeeQuote(result.fee, pendingWithdrawal.id);
     showFeeQuote(pendingFee);
     await refreshInvestorData().catch(function () {});
@@ -584,8 +603,19 @@
         setStatus((message || "The fee or payout result is uncertain.") +
           " Do not submit another payment or payout; administrator reconciliation is required.", true);
         button.textContent = "Reconciliation required";
+      } else if (pendingWithdrawal && !pendingFee) {
+        stage = "reconciliation";
+        setStatus(
+          "The server may already have created this withdrawal, but its fee quote could not be verified. Do not submit again. Administrator reconciliation is required.",
+          true
+        );
+        button.textContent = "Reconciliation required";
+        button.disabled = true;
       } else {
-        setStatus(message || "Testnet withdrawal preparation failed.", true);
+        var friendlyMessage = message === "TESTNET_WITHDRAWAL_NETWORK_ERROR"
+          ? "The connection was interrupted. Check the withdrawal status before trying again."
+          : (message || "Testnet withdrawal preparation failed.");
+        setStatus(friendlyMessage, true);
         button.disabled = false;
       }
     } finally {
