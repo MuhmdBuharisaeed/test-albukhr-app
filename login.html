@@ -3,44 +3,121 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>ALBUKHR Testnet Login</title>
+  <title>ALBUKHR Testnet Sign In</title>
   <meta name="theme-color" content="#0f7a3d">
-  <meta name="description" content="Sign in to ALBUKHR Testnet with Pi.">
+  <meta name="description" content="Sign in securely to ALBUKHR Testnet with your Pi account.">
   <meta name="color-scheme" content="light">
   <link rel="stylesheet" href="css/testnet.css">
-  <link rel="stylesheet" href="css/testnet-user-experience.css?v=20261111-uiux1">
+  <link rel="stylesheet" href="css/testnet-login.css?v=20261220-welcome-login1">
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 </head>
 <body data-page="testnet-login" data-network="testnet">
-  <header class="header">
+  <header class="header login-header">
     <strong>ALBUKHR</strong>
     <span class="env" aria-label="Current environment: Testnet">TESTNET</span>
   </header>
-  <main>
-    <section class="hero" aria-labelledby="loginTitle">
-      <p class="eyebrow">TESTNET SIGN IN</p>
-      <h1 id="loginTitle">Sign in with Pi</h1>
-      <p>Use your Pi account to open ALBUKHR Testnet.</p>
 
-      <div id="ownerLoginNotice" class="notice" role="note" hidden style="display:none">
-        <div>
-          <strong>Project Owner account</strong>
-          <p>Already have a Testnet project? Use this page to link your Pi Sandbox account. A Super Admin must approve the link.</p>
+  <main class="login-page">
+    <header class="brand-header">
+      <img
+        src="https://app.albukhr.com/images/file_0000000026847243b049afbedc0ae748.jpg"
+        class="brand-logo"
+        alt="ALBUKHR logo"
+        width="82"
+        height="82">
+      <div class="brand-name">ALBUKHR</div>
+      <div class="brand-company">INVESTMENT LIMITED</div>
+      <div class="brand-divider" aria-hidden="true"><span></span><b>✦</b><span></span></div>
+      <div class="brand-tagline">Investing Today, Building Tomorrow</div>
+      <div class="testnet-context">TESTNET SIGN IN · PI SANDBOX</div>
+    </header>
+
+    <section class="login-card" aria-labelledby="loginTitle">
+      <div class="security-orb" aria-hidden="true">
+        <div class="security-shield">
+          <svg viewBox="0 0 64 64">
+            <path d="M32 6 51 14v15c0 13-7.7 23.7-19 29C20.7 52.7 13 42 13 29V14L32 6Z"/>
+            <rect x="25" y="29" width="14" height="13" rx="2"/>
+            <path d="M28 29v-5a4 4 0 0 1 8 0v5"/>
+            <circle cx="32" cy="35" r="1.5" class="lock-dot"/>
+          </svg>
         </div>
       </div>
 
-      <button id="testnetLoginButton" class="testnet-login-button"
-              type="button" aria-describedby="status">
+      <h1 id="loginTitle">Welcome to ALBUKHR</h1>
+      <p class="login-subtitle">Login securely with your Pi account<br>to access your Testnet dashboard</p>
+
+      <div class="benefits" aria-label="ALBUKHR benefits">
+        <div class="benefit"><span class="benefit-icon">✓</span><span>Secure Pi<br>Authentication</span></div>
+        <div class="benefit"><span class="benefit-icon">●</span><span>Fast &amp;<br>Easy Access</span></div>
+        <div class="benefit"><span class="benefit-icon">↗</span><span>Track Your<br>Investments</span></div>
+      </div>
+
+      <div id="ownerLoginNotice" class="owner-login-notice" role="note" hidden style="display:none">
+        <strong>Project Owner account</strong>
+        <p>Already have a Testnet project? Use this page to link your Pi Sandbox account. A Super Admin must approve the link.</p>
+      </div>
+
+      <p id="status" class="login-status" role="status" aria-live="polite" aria-atomic="true">
+        Ready to authenticate directly with Pi Testnet.
+      </p>
+
+      <button id="testnetLoginButton" class="pi-login-button" type="button" aria-describedby="status">
+        <span class="pi-mark" aria-hidden="true">π</span>
         <span class="login-text">Continue with Pi</span>
-        <span aria-hidden="true">→</span>
+        <span class="pi-arrow" aria-hidden="true">→</span>
       </button>
 
-      <p id="status" class="notice login-status" role="status"
-         aria-live="polite" aria-atomic="true">
-        Ready. Tap Continue with Pi.
-      </p>
+      <div class="security-notice">
+        <div class="notice-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32">
+            <rect x="7" y="14" width="18" height="14" rx="3"/>
+            <path d="M10 14V9a6 6 0 0 1 12 0v5"/>
+            <circle cx="16" cy="21" r="1.5"/>
+            <path d="M16 22.5v2.5"/>
+          </svg>
+        </div>
+        <div>
+          <strong>Your Security is Our Priority</strong>
+          <p>We never store your password. Authentication is handled securely by the Pi Network.</p>
+        </div>
+      </div>
     </section>
+
+    <div class="trusted">
+      <div class="trusted-icon" aria-hidden="true">✓</div>
+      <div><strong>Trusted by our community</strong><span>Secured by Pi Network · Testnet</span></div>
+    </div>
+
+    <section class="values" aria-label="ALBUKHR values">
+      <div class="value-item">
+        <div class="value-icon" aria-hidden="true">⌁</div>
+        <h2>Sustainable<br>Investment</h2>
+        <p>Building industries that create lasting impact</p>
+      </div>
+      <div class="value-item">
+        <div class="value-icon" aria-hidden="true">♧</div>
+        <h2>Community<br>Driven</h2>
+        <p>Empowering people through opportunities</p>
+      </div>
+      <div class="value-item">
+        <div class="value-icon" aria-hidden="true">✓</div>
+        <h2>Transparent<br>&amp; Trusted</h2>
+        <p>Open governance and full transparency</p>
+      </div>
+      <div class="value-item">
+        <div class="value-icon" aria-hidden="true">↗</div>
+        <h2>Growing<br>Together</h2>
+        <p>Stronger ecosystem, better future</p>
+      </div>
+    </section>
+
+    <footer class="login-footer">
+      <strong>ALBUKHR INVESTMENT LIMITED</strong>
+      <span>TESTNET ENVIRONMENT · MAINNET REMAINS SEPARATE</span>
+    </footer>
   </main>
+
   <script src="js/login.js?v=20261110-pi-init-singleflight1"></script>
 </body>
 </html>
