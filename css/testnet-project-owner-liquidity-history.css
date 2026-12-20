@@ -1,0 +1,37 @@
+/* ALBUKHR TESTNET PROJECT OWNER — separate liquidity contribution history */
+.owner-liquidity-history-panel .muted { margin-bottom: 12px; }
+.owner-liquidity-history-list { display: grid; gap: 9px; }
+.owner-liquidity-record {
+  min-width: 0; padding: 12px; border: 1px solid #dfe9e3;
+  border-radius: 12px; background: #fbfdfc;
+}
+.owner-liquidity-record-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 9px;
+}
+.owner-liquidity-amount { color: #173b29; font-size: 15px; font-weight: 900; }
+.owner-liquidity-status {
+  max-width: 62%; padding: 5px 8px; border-radius: 999px;
+  font-size: 8px; font-weight: 900; text-align: center; overflow-wrap: anywhere;
+}
+.owner-liquidity-status.verified { background: #e8f6ee; color: #0f7a3d; }
+.owner-liquidity-status.pending { background: #fff7e4; color: #795900; }
+.owner-liquidity-status.cancelled,
+.owner-liquidity-status.failed { background: #fff0ef; color: #a12b22; }
+.owner-liquidity-status.neutral { background: #edf1ee; color: #58675e; }
+.owner-liquidity-detail {
+  display: grid; gap: 4px; margin-top: 8px; color: #66756c;
+  font-size: 9px; line-height: 1.45;
+}
+.owner-liquidity-date { display: block; margin-top: 8px; color: #89958e; font-size: 9px; }
+.owner-liquidity-reference {
+  margin: 7px 0 0; padding: 7px 8px; border-radius: 8px;
+  background: #f3f7f4; color: #69776f;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 8px; line-height: 1.45; overflow-wrap: anywhere; word-break: break-all;
+}
+.owner-liquidity-empty {
+  padding: 18px 12px; border: 1px dashed #cedbd2; border-radius: 11px;
+  background: #fafcfb; color: #7b8780; text-align: center; font-size: 10px;
+}
+.owner-liquidity-empty strong { display: block; color: #32483b; font-size: 11px; }
+.owner-liquidity-empty p { margin: 6px 0 0; line-height: 1.5; }
