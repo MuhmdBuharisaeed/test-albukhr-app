@@ -27,9 +27,9 @@ assert(client.includes('/staking/withdrawal/status'), 'Status lookup must use ex
 assert(client.includes('X-Testnet-Session'), 'Status lookup must send Testnet session header');
 
 const clientTag = 'src="js/testnet-global-treasury-payment-client.js?v=20261215-server-status1"';
-const uiTag = 'src="js/testnet-withdrawal.js?v=20261215-server-status1"';
+const uiTag = 'src="js/testnet-withdrawal.js?v=20261220-withdrawal-ui-audit1"';
 assert(html.includes(clientTag), 'project page must load versioned Treasury client');
-assert(html.includes(uiTag), 'project page must load versioned withdrawal UI');
+assert(html.includes(uiTag), 'project page must load current versioned withdrawal UI');
 assert(html.indexOf(clientTag) < html.indexOf(uiTag), 'Treasury client must load before withdrawal UI');
 assert(html.includes('withdrawal-testnet-lock-note'), 'Page must explain server lock status');
 
