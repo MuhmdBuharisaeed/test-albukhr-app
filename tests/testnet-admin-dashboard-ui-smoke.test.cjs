@@ -135,12 +135,12 @@ assert.match(html, /id="rulesTitle"/);
 
 // Lightweight HTML nesting and direct-parent validator.
 const voidTags = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
-const tokens = html.match(/<!--[\\s\\S]*?-->|<\\/?[A-Za-z][^>]*>/g) || [];
+const tokens = html.match(/<!--[\s\S]*?-->|<\/?[A-Za-z][^>]*>/g) || [];
 const stack = [];
 const directParents = new Map();
 for (const token of tokens) {
   if (token.startsWith('<!--') || /^<!/i.test(token)) continue;
-  const closing = token.match(/^<\\/\\s*([A-Za-z][\\w:-]*)\\s*>$/);
+  const closing = token.match(/^<\/\s*([A-Za-z][\w:-]*)\s*>$/);
   if (closing) {
     const name = closing[1].toLowerCase();
     assert.equal(stack.at(-1), name,
@@ -148,13 +148,13 @@ for (const token of tokens) {
     stack.pop();
     continue;
   }
-  const opening = token.match(/^<\\s*([A-Za-z][\\w:-]*)\\b([^>]*)>$/);
+  const opening = token.match(/^<\s*([A-Za-z][\w:-]*)\b([^>]*)>$/);
   if (!opening) continue;
   const name = opening[1].toLowerCase();
   const attrs = opening[2];
-  if (name === 'section' && /class="[^"]*\\brules-panel\\b/.test(attrs)) directParents.set('rules-panel', stack.at(-1));
-  if (name === 'section' && /class="[^"]*\\bpayment-verification-panel\\b/.test(attrs)) directParents.set('payment-verification-panel', stack.at(-1));
-  if (!voidTags.has(name) && !/\\/\\s*>$/.test(token)) stack.push(name);
+  if (name === 'section' && /class="[^"]*\brules-panel\b/.test(attrs)) directParents.set('rules-panel', stack.at(-1));
+  if (name === 'section' && /class="[^"]*\bpayment-verification-panel\b/.test(attrs)) directParents.set('payment-verification-panel', stack.at(-1));
+  if (!voidTags.has(name) && !/\/\s*>$/.test(token)) stack.push(name);
 }
 assert.deepEqual(stack, [], 'All HTML elements must be properly closed');
 assert.equal(directParents.get('rules-panel'), 'main', 'Rules Panel must remain a direct child of main');
