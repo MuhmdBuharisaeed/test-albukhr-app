@@ -1,0 +1,415 @@
+/* ALBUKHR TESTNET — WELCOME LOGIN PRESENTATION
+   UI-only stylesheet. Authentication and session logic remain in js/login.js. */
+:root {
+  --welcome-green: #087a3e;
+  --welcome-green-dark: #006b38;
+  --welcome-gold: #d6b329;
+  --welcome-ink: #103a28;
+  --welcome-muted: #607269;
+  --welcome-line: #dce9e1;
+}
+
+html { min-height: 100%; -webkit-text-size-adjust: 100%; }
+body[data-page="testnet-login"] {
+  min-height: 100dvh;
+  margin: 0;
+  overflow-x: hidden;
+  color: var(--welcome-ink);
+  background:
+    radial-gradient(circle at 8% 10%, rgba(8,122,62,.055), transparent 30%),
+    radial-gradient(circle at 92% 35%, rgba(8,122,62,.045), transparent 28%),
+    #fff;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body[data-page="testnet-login"] .login-header {
+  position: relative;
+  top: auto;
+  z-index: 1;
+  min-height: 58px;
+  padding: 0 16px;
+  background: var(--welcome-green);
+  color: #fff;
+  box-shadow: 0 3px 14px rgba(0,0,0,.10);
+}
+body[data-page="testnet-login"] .login-header strong {
+  color: #fff;
+  font-size: 17px;
+  letter-spacing: .4px;
+}
+body[data-page="testnet-login"] .login-header .env {
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 1px solid rgba(214,179,41,.8);
+  border-radius: 999px;
+  background: rgba(214,179,41,.14);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .8px;
+}
+body[data-page="testnet-login"] .login-page {
+  width: min(100%, 720px);
+  min-height: 0;
+  display: block;
+  margin: 0 auto;
+  padding: 12px 10px 0;
+}
+body[data-page="testnet-login"] .brand-header {
+  padding: 0 0 12px;
+  text-align: center;
+}
+body[data-page="testnet-login"] .brand-logo {
+  width: 78px;
+  height: 78px;
+  display: block;
+  margin: 0 auto 6px;
+  object-fit: contain;
+  border: 1px solid rgba(214,179,41,.35);
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(0,0,0,.06);
+}
+body[data-page="testnet-login"] .brand-name {
+  color: var(--welcome-green);
+  font-size: 35px;
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: .4px;
+}
+body[data-page="testnet-login"] .brand-company {
+  margin-top: 5px;
+  color: #063d27;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+}
+body[data-page="testnet-login"] .brand-divider {
+  width: min(290px, 78%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px auto 6px;
+}
+body[data-page="testnet-login"] .brand-divider span {
+  height: 1px;
+  flex: 1;
+  background: rgba(8,122,62,.25);
+}
+body[data-page="testnet-login"] .brand-divider b {
+  color: var(--welcome-green);
+  font-size: 13px;
+}
+body[data-page="testnet-login"] .brand-tagline {
+  color: #315044;
+  font-size: 13px;
+}
+body[data-page="testnet-login"] .testnet-context {
+  display: inline-flex;
+  margin-top: 8px;
+  padding: 5px 10px;
+  border: 1px solid #eadca8;
+  border-radius: 999px;
+  background: #fffaf0;
+  color: #735c13;
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: .8px;
+}
+body[data-page="testnet-login"] .login-card {
+  width: 100%;
+  margin: 0 auto;
+  padding: 22px 16px 17px;
+  border: 1px solid rgba(0,0,0,.07);
+  border-radius: 24px;
+  background: rgba(255,255,255,.97);
+  box-shadow: 0 9px 25px rgba(0,0,0,.075);
+  text-align: center;
+}
+body[data-page="testnet-login"] .security-orb {
+  width: 78px;
+  height: 78px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 12px;
+  border: 1px dashed rgba(8,122,62,.25);
+  border-radius: 50%;
+}
+body[data-page="testnet-login"] .security-shield {
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(145deg,#09914b,var(--welcome-green-dark));
+  box-shadow: 0 6px 14px rgba(8,122,62,.18), 0 0 0 5px rgba(8,122,62,.055);
+}
+body[data-page="testnet-login"] .security-shield svg {
+  width: 36px;
+  height: 36px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+body[data-page="testnet-login"] .security-shield .lock-dot { fill: #fff; stroke: none; }
+body[data-page="testnet-login"] .login-card h1 {
+  margin: 0;
+  color: #063e29;
+  font-size: clamp(24px, 6vw, 32px);
+  line-height: 1.15;
+  letter-spacing: -.5px;
+}
+body[data-page="testnet-login"] .login-subtitle {
+  margin: 9px 0 17px;
+  color: #29473a;
+  font-size: 15px;
+  line-height: 1.45;
+}
+body[data-page="testnet-login"] .benefits {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  overflow: hidden;
+  margin-bottom: 13px;
+  border: 1px solid rgba(8,122,62,.14);
+  border-radius: 14px;
+  background: #eff9f4;
+}
+body[data-page="testnet-login"] .benefit {
+  min-height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 4px;
+  color: #183d2b;
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1.2;
+  text-align: left;
+}
+body[data-page="testnet-login"] .benefit + .benefit {
+  border-left: 1px solid rgba(8,122,62,.14);
+}
+body[data-page="testnet-login"] .benefit-icon {
+  flex: 0 0 20px;
+  color: var(--welcome-green);
+  font-size: 17px;
+  font-weight: 900;
+  text-align: center;
+}
+body[data-page="testnet-login"] .owner-login-notice {
+  display: block;
+  margin: 0 0 12px;
+  padding: 12px;
+  border: 1px solid #eadca8;
+  border-radius: 13px;
+  background: #fffaf0;
+  color: #6b581d;
+  text-align: left;
+}
+body[data-page="testnet-login"] .owner-login-notice[hidden] { display: none !important; }
+body[data-page="testnet-login"] .owner-login-notice strong { display: block; font-size: 12px; }
+body[data-page="testnet-login"] .owner-login-notice p {
+  margin: 5px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+body[data-page="testnet-login"] .login-status {
+  min-height: 18px;
+  margin: 0 2px 9px;
+  padding: 5px 4px;
+  color: #527064;
+  font-size: 11px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+body[data-page="testnet-login"] .pi-login-button {
+  width: 100%;
+  min-height: 62px;
+  display: grid;
+  grid-template-columns: 42px minmax(0,1fr) 25px;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px 7px 8px;
+  border: 1.5px solid var(--welcome-gold);
+  border-radius: 16px;
+  background: linear-gradient(135deg,#008f4b,var(--welcome-green) 58%,var(--welcome-green-dark));
+  box-shadow: 0 6px 14px rgba(8,122,62,.16);
+  color: #fff;
+  cursor: pointer;
+  transition: transform .18s, opacity .18s;
+}
+body[data-page="testnet-login"] .pi-login-button:active:not(:disabled) { transform: scale(.985); }
+body[data-page="testnet-login"] .pi-login-button:disabled { opacity: .72; cursor: wait; }
+body[data-page="testnet-login"] .pi-mark {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--welcome-gold);
+  border-radius: 50%;
+  color: #ead35b;
+  font-size: 25px;
+  font-weight: 750;
+}
+body[data-page="testnet-login"] .login-text {
+  font-size: 17px;
+  font-weight: 850;
+}
+body[data-page="testnet-login"] .pi-arrow { font-size: 23px; }
+body[data-page="testnet-login"] .security-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 13px;
+  padding: 12px;
+  border: 1px solid rgba(8,122,62,.14);
+  border-radius: 14px;
+  background: #eff9f4;
+  text-align: left;
+}
+body[data-page="testnet-login"] .notice-icon { width: 36px; height: 36px; flex: 0 0 36px; }
+body[data-page="testnet-login"] .notice-icon svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--welcome-green);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+body[data-page="testnet-login"] .security-notice strong {
+  display: block;
+  margin-bottom: 3px;
+  color: #183d2b;
+  font-size: 12px;
+}
+body[data-page="testnet-login"] .security-notice p {
+  margin: 0;
+  color: #3d5c4e;
+  font-size: 10px;
+  line-height: 1.4;
+}
+body[data-page="testnet-login"] .trusted {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 16px 6px;
+  color: #244d3b;
+}
+body[data-page="testnet-login"] .trusted-icon {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--welcome-green);
+  border-radius: 50%;
+  color: var(--welcome-green);
+  font-size: 17px;
+  font-weight: 900;
+}
+body[data-page="testnet-login"] .trusted strong,
+body[data-page="testnet-login"] .trusted span { display: block; }
+body[data-page="testnet-login"] .trusted strong { font-size: 13px; }
+body[data-page="testnet-login"] .trusted span { margin-top: 2px; font-size: 10px; }
+body[data-page="testnet-login"] .values {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  padding: 12px 5px;
+  border: 1px solid rgba(214,179,41,.75);
+  border-radius: 19px 19px 0 0;
+  background: linear-gradient(135deg,var(--welcome-green),var(--welcome-green-dark));
+  color: #fff;
+}
+body[data-page="testnet-login"] .value-item {
+  min-height: 116px;
+  padding: 10px 9px;
+  text-align: center;
+}
+body[data-page="testnet-login"] .value-item:nth-child(2),
+body[data-page="testnet-login"] .value-item:nth-child(4) {
+  border-left: 1px solid rgba(255,255,255,.18);
+}
+body[data-page="testnet-login"] .value-item:nth-child(3),
+body[data-page="testnet-login"] .value-item:nth-child(4) {
+  border-top: 1px solid rgba(255,255,255,.15);
+}
+body[data-page="testnet-login"] .value-icon { height: 28px; font-size: 23px; }
+body[data-page="testnet-login"] .value-item h2 {
+  margin: 4px 0 0;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.2;
+}
+body[data-page="testnet-login"] .value-item p {
+  margin: 7px 0 0;
+  color: rgba(255,255,255,.94);
+  font-size: 10px;
+  line-height: 1.35;
+}
+body[data-page="testnet-login"] .login-footer {
+  display: grid;
+  gap: 5px;
+  padding: 13px 8px 18px;
+  color: #426052;
+  text-align: center;
+}
+body[data-page="testnet-login"] .login-footer strong { font-size: 9px; letter-spacing: .7px; }
+body[data-page="testnet-login"] .login-footer span { font-size: 8px; letter-spacing: .5px; }
+body[data-page="testnet-login"] button:focus-visible {
+  outline: 3px solid rgba(15,122,61,.3);
+  outline-offset: 3px;
+}
+@media (max-width: 360px) {
+  body[data-page="testnet-login"] .login-page { padding-left: 7px; padding-right: 7px; }
+  body[data-page="testnet-login"] .brand-logo { width: 68px; height: 68px; }
+  body[data-page="testnet-login"] .brand-name { font-size: 31px; }
+  body[data-page="testnet-login"] .brand-company { font-size: 10px; letter-spacing: 1.4px; }
+  body[data-page="testnet-login"] .login-card { padding: 17px 10px 13px; border-radius: 19px; }
+  body[data-page="testnet-login"] .benefit { min-height: 58px; gap: 3px; font-size: 8px; }
+  body[data-page="testnet-login"] .benefit-icon { flex-basis: 16px; font-size: 14px; }
+  body[data-page="testnet-login"] .pi-login-button { min-height: 55px; grid-template-columns: 36px minmax(0,1fr) 20px; }
+  body[data-page="testnet-login"] .pi-mark { width: 34px; height: 34px; font-size: 22px; }
+  body[data-page="testnet-login"] .login-text { font-size: 15px; }
+  body[data-page="testnet-login"] .value-item { min-height: 103px; padding: 8px 5px; }
+  body[data-page="testnet-login"] .value-item h2 { font-size: 10px; }
+  body[data-page="testnet-login"] .value-item p { font-size: 8px; }
+}
+@media (min-width: 600px) {
+  body[data-page="testnet-login"] .login-page { padding: 26px 22px 0; }
+  body[data-page="testnet-login"] .brand-header { padding-bottom: 23px; }
+  body[data-page="testnet-login"] .brand-logo { width: 92px; height: 92px; }
+  body[data-page="testnet-login"] .brand-name { font-size: 46px; }
+  body[data-page="testnet-login"] .brand-company { font-size: 16px; letter-spacing: 2px; }
+  body[data-page="testnet-login"] .brand-tagline { font-size: 14px; }
+  body[data-page="testnet-login"] .login-card { padding: 38px 38px 28px; border-radius: 26px; }
+  body[data-page="testnet-login"] .security-orb { width: 108px; height: 108px; }
+  body[data-page="testnet-login"] .security-shield { width: 82px; height: 82px; }
+  body[data-page="testnet-login"] .security-shield svg { width: 45px; height: 45px; }
+  body[data-page="testnet-login"] .login-subtitle { font-size: 16px; }
+  body[data-page="testnet-login"] .benefit { min-height: 75px; font-size: 12px; }
+  body[data-page="testnet-login"] .pi-login-button { min-height: 72px; }
+  body[data-page="testnet-login"] .login-text { font-size: 20px; }
+  body[data-page="testnet-login"] .security-notice { padding: 15px; }
+  body[data-page="testnet-login"] .values { padding: 22px 12px; }
+  body[data-page="testnet-login"] .value-item { min-height: 145px; padding: 16px 12px; }
+  body[data-page="testnet-login"] .value-item h2 { font-size: 14px; }
+  body[data-page="testnet-login"] .value-item p { font-size: 12px; }
+}
+@media (min-width: 900px) {
+  body[data-page="testnet-login"] .values { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  body[data-page="testnet-login"] .value-item + .value-item { border-top: 0; border-left: 1px solid rgba(255,255,255,.18); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-page="testnet-login"] *,
+  body[data-page="testnet-login"] *::before,
+  body[data-page="testnet-login"] *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
