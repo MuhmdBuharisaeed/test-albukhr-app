@@ -9,41 +9,23 @@
 <title>Transaction History • ALBUKHR TESTNET</title>
 <link rel="icon" href="assets/logo.png">
 <link rel="stylesheet" href="css/testnet-project.css?v=20261026-project4">
-<link rel="stylesheet" href="css/testnet-project-history.css?v=20261219-history-preview2">
-<link rel="stylesheet" href="css/testnet-transaction-history.css?v=20261219-history-page1">
+<link rel="stylesheet" href="css/testnet-project-history.css?v=20261220-history-wallet3">
+<link rel="stylesheet" href="css/testnet-transaction-history.css?v=20261220-history-wallet3">
 </head>
 <body data-page="transaction-history" data-network="testnet">
-<header class="testnet-project-header">
-  <a class="header-brand" href="investor.html" aria-label="Back to Investor Dashboard"><span class="brand">ALBUKHR</span></a>
-  <div class="header-actions">
-    <a class="mainnet-switch" href="https://app.albukhr.com/investor-dashboard.html" aria-label="Mainnet Investor Dashboard">TESTNET</a>
-  </div>
-</header>
+<header class="testnet-project-header"><a class="header-brand" href="investor.html" aria-label="Back to Investor Dashboard"><span class="brand">ALBUKHR</span></a><div class="header-actions"><a class="mainnet-switch" href="https://app.albukhr.com/investor-dashboard.html" aria-label="Mainnet Investor Dashboard">TESTNET</a></div></header>
 <main class="transaction-history-page">
   <a class="history-back" id="historyBackLink" href="investor.html">← Back to Investor Dashboard</a>
-  <section class="history-hero">
-    <span class="history-kicker">INVESTOR RECORDS</span>
-    <h1>Transaction History</h1>
-    <p id="historyDescription">Review your Testnet staking records and withdrawal requests in one place.</p>
-    <div class="history-network">TESTNET · READ ONLY</div>
-  </section>
-  <section class="history-toolbar" aria-label="Transaction history controls">
-    <div><strong id="historyCount">0 records</strong><span id="historyUpdated">Waiting for Testnet session</span></div>
-    <button id="historyRefresh" type="button">↻ Refresh</button>
-  </section>
-  <section id="transactionHistoryList" class="history-records" aria-live="polite" aria-busy="true">
-    <div class="history-state"><strong>Checking Testnet activity…</strong><p>Loading your authenticated records securely.</p></div>
-  </section>
-  <section class="history-security-note">
-    <strong>Testnet data isolation</strong>
-    <p>This page reads your authenticated Testnet investor data only. It does not read or change Mainnet records, create payments, or modify staking and withdrawal requests.</p>
-  </section>
+  <section class="history-hero"><span class="history-kicker">INVESTOR RECORDS</span><h1>Transaction History</h1><p id="historyDescription">Review your Testnet staking records and withdrawal requests in one place.</p><div class="history-network">TESTNET · READ ONLY</div></section>
+  <section class="history-toolbar" aria-label="Transaction history controls"><div><strong id="historyCount">0 records</strong><span id="historyUpdated">Waiting for Testnet session</span></div><button id="historyRefresh" type="button">↻ Refresh</button></section>
+  <section id="transactionHistoryList" class="history-records" aria-live="polite" aria-busy="true"><div class="history-state"><strong>Checking Testnet activity…</strong><p>Loading your authenticated records securely.</p></div></section>
+  <section class="history-security-note"><strong>Testnet data isolation</strong><p>This page reads your authenticated Testnet investor data only. It does not read or change Mainnet records, create payments, or modify staking and withdrawal requests.</p></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/core/environment-core.js?v=20260920-testnet1"></script>
 <script src="js/core/supabase-core.js?v=20261106-core6"></script>
 <script src="js/testnet-gateway-auth.js?v=20261111-direct-testnet1"></script>
 <script src="js/testnet-api-core.js?v=20261106-apikey1"></script>
-<script src="js/testnet-transaction-history.js?v=20261219-history-project-filter2"></script>
+<script src="js/testnet-transaction-history.js?v=20261220-history-wallet3"></script>
 </body>
 </html>
