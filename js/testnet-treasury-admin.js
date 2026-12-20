@@ -14,6 +14,9 @@
   var AUTH = window.AlbukhrTestnetAdminAuth;
   var ROOT_ID = 'albukhrTestnetTreasuryMonitor';
   var PAGE_LIMIT = 40;
+  // Keep the history compact; reveal two wallet operations per user request.
+  var DISPLAY_BATCH_SIZE = 2;
+  var visibleRecordCount = DISPLAY_BATCH_SIZE;
   var records = [];
   var nextCursor = '';
   var hasMore = false;
@@ -277,12 +280,13 @@
     var summary = panel.querySelector('.treasury-history-summary');
     var more = panel.querySelector('.treasury-load-more button');
     host.replaceChildren();
+    var visibleRecords = records.slice(0, visibleRecordCount);
 
-    if (!records.length) {
+    if (!visibleRecords.length) {
       host.appendChild(create('div', 'treasury-empty',
         'No wallet operations were returned for this Testnet history page.'));
     } else {
-      records.forEach(function (record) {
+      visibleRecords.forEach(function (record) {
         var card = create('article', 'treasury-record');
         var top = create('div', 'treasury-record-top');
         var title = create('div', 'treasury-record-title');
@@ -347,13 +351,16 @@
     }).length;
     var unmatched = records.length - matched;
     if (summary) {
-      summary.textContent = records.length + ' operation(s) loaded · ' +
-        matched + ' matched · ' + unmatched + ' unmatched';
+      summary.textContent = 'Showing ' + visibleRecords.length + ' of ' + records.length +
+        ' loaded · ' + matched + ' matched · ' + unmatched + ' unmatched';
     }
     if (more) {
-      more.disabled = loadingHistory || !hasMore || !nextCursor;
+      var hasLoadedRecordsToReveal = visibleRecordCount < records.length;
+      var canFetchAnotherPage = hasMore && Boolean(nextCursor);
+      var canLoadMore = hasLoadedRecordsToReveal || canFetchAnotherPage;
+      more.disabled = loadingHistory || !canLoadMore;
       more.textContent = loadingHistory ? 'Loading…' :
-        (hasMore && nextCursor ? 'Load more transactions' : 'End of available history');
+        (canLoadMore ? 'Load more transactions' : 'End of available history');
     }
   }
 
@@ -365,6 +372,7 @@
     if (more) { more.disabled = true; more.textContent = 'Loading…'; }
     if (reset) {
       records = [];
+      visibleRecordCount = DISPLAY_BATCH_SIZE;
       nextCursor = '';
       hasMore = false;
       renderHistory();
@@ -441,8 +449,34 @@
   }
 
   async function loadMore() {
+    if (loadingHistory) return;
+
+    // First reveal the next two records already fetched from Horizon.
+    if (visibleRecordCount < records.length) {
+      visibleRecordCount = Math.min(
+        visibleRecordCount + DISPLAY_BATCH_SIZE,
+        records.length
+      );
+      renderHistory();
+      return;
+    }
+
+    // Fetch another Horizon page only after the currently loaded records are visible.
+    if (!hasMore || !nextCursor) {
+      renderHistory();
+      return;
+    }
+
+    var previousRecordCount = records.length;
     try {
       await loadTransactions(false);
+      if (records.length > previousRecordCount) {
+        visibleRecordCount = Math.min(
+          visibleRecordCount + DISPLAY_BATCH_SIZE,
+          records.length
+        );
+        renderHistory();
+      }
     } catch (_) {
       // The status message is already rendered by loadTransactions.
     }
