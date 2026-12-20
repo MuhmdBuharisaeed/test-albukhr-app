@@ -81,7 +81,6 @@
       if (staking) values.push('Staking ' + clean(staking.textContent).toUpperCase());
       return values.length ? values.join(' · ') : 'Loading global controls';
     }
-
     if (element.id === ROOTS.evidence) {
       var state = element.querySelector('.withdrawal-evidence-state');
       var list = element.querySelectorAll('.withdrawal-evidence-list li');
@@ -89,7 +88,6 @@
       var status = state ? clean(state.textContent).toUpperCase() : 'Readiness status';
       return list.length ? status + ' · ' + passed + '/' + list.length + ' checks passed' : status;
     }
-
     if (element.id === ROOTS.payout) {
       var withdrawal = element.querySelector('#' + ROOTS.payout + 'Stat1');
       var run = element.querySelector('#' + ROOTS.payout + 'Stat2');
@@ -100,19 +98,16 @@
       if (fee) parts.push('Fee ' + clean(fee.textContent));
       return parts.length ? parts.join(' · ') : 'Readiness test';
     }
-
     if (element.classList.contains('global-control-audit')) {
       var records = element.querySelectorAll('.global-control-audit-item').length;
       return records ? records + ' recent audit record(s)' : 'View recent control history';
     }
-
     if (element.classList.contains('global-control-card')) {
       var label = element.querySelector('h3');
       var stateNode = element.querySelector('.global-control-state');
       return (label ? clean(label.textContent) : 'Control') +
         (stateNode ? ' · ' + clean(stateNode.textContent).toUpperCase() : '');
     }
-
     var labelledBy = clean(element.getAttribute('aria-labelledby'));
     if (labelledBy) {
       var heading = document.getElementById(labelledBy);
@@ -129,19 +124,16 @@
     var title = document.createElement('span');
     var meta = document.createElement('span');
     var chevron = document.createElement('span');
-
     button.type = 'button';
     button.className = 'albukhr-admin-accordion-toggle';
     button.setAttribute('aria-expanded', element.classList.contains('albukhr-admin-accordion-open') ? 'true' : 'false');
     button.setAttribute('aria-controls', element.id);
-
     copy.className = 'albukhr-admin-accordion-copy';
     title.className = 'albukhr-admin-accordion-title';
     meta.className = 'albukhr-admin-accordion-meta';
     chevron.className = 'albukhr-admin-accordion-chevron';
     chevron.setAttribute('aria-hidden', 'true');
     chevron.textContent = '⌄';
-
     copy.appendChild(title);
     copy.appendChild(meta);
     button.appendChild(copy);
@@ -193,18 +185,17 @@
   function scan() {
     scanQueued = false;
     if (!environmentIsValid()) return;
-
     var staticSections = [
       ['.ownership-panel', 'Project Ownership & Team Identity'],
       ['.liquidity-panel', 'Approved Project Liquidity'],
       ['.payment-verification-panel', 'Pending Payment Verification'],
+      ['.treasury-monitor-panel', 'ALBUKHR TREASURY'],
       ['.rules-panel', 'Liquidity Readiness Rules']
     ];
     staticSections.forEach(function (item) {
       var element = document.querySelector('main ' + item[0]);
       if (element) makeAccordion(element, item[1]);
     });
-
     var global = document.getElementById(ROOTS.global);
     if (global) {
       makeAccordion(global, 'Global Testnet Transaction Control', true);
@@ -214,13 +205,10 @@
       var audit = global.querySelector('.global-control-audit');
       if (audit) makeAccordion(audit, 'Recent Global Control Audit');
     }
-
     var evidence = document.getElementById(ROOTS.evidence);
     if (evidence) makeAccordion(evidence, 'Global Withdrawals · Readiness Evidence Gate');
-
     var payout = document.getElementById(ROOTS.payout);
     if (payout) makeAccordion(payout, 'One-time Stellar SDK Withdrawal Readiness Test');
-
     document.querySelectorAll('.albukhr-admin-accordion').forEach(updateToggle);
   }
 
